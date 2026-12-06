@@ -1,13 +1,15 @@
 {
   "version": "1.2.1 preview",
-  "build": "491d3e9",
-  "bundleBuild": 205,
-  "file": "/downloads/TopShelf-1.2.1-preview-491d3e9.dmg",
+  "build": "5ef8a6e",
+  "bundleBuild": 207,
+  "file": "/downloads/TopShelf-1.2.1-preview-5ef8a6e.dmg",
   "size": "9.7 MB",
-  "sha256": "fb68c2fc6fb9f57134dcfd0423a5ab70c803d9894db647fecbbcf7db8e36dd2c",
-  "date": "2026-12-06",
+  "sha256": "8201fdb5713bc0746ef14216383ab5bcd3cba110c62eb8988e650833a56612f6",
+  "date": "2026-12-07",
   "changes": [
-    "Check for and download a verified installer from inside TopShelf.",
-    "Chat Securely preview with OnePeek accounts and invitations."
+    "Connect Google Drive for desktop from Cloud Save settings.",
+    "Cloud Save leaves Command-W available to close windows.",
+    "Sign in to Chat Securely with Google, Microsoft, email or a passkey.",
+    "Hold or unhold the island with the pin next to Settings."
   ]
 }
