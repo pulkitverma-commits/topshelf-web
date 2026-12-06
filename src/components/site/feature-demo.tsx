@@ -12,7 +12,7 @@ export function FeatureDemo({ id, stage }: { id: FeatureId; stage: string }) {
   return (
     <DemoProvider>
       <AppProvider>
-        <div className={cn("relative h-[500px] overflow-hidden rounded-[28px] sm:h-[460px]", stage)}>
+        <div className={cn("relative overflow-hidden rounded-[28px]", id === "calc" ? "calc-stage" : "h-[500px] sm:h-[460px]", stage)}>
           <Demo />
         </div>
       </AppProvider>

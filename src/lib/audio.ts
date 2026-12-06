@@ -5,7 +5,7 @@ function audio() {
   try {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx = ctx ?? new AC();
-    if (ctx.state === "suspended") void ctx.resume();
+    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
     return ctx;
   } catch {
     return null;
@@ -90,21 +90,32 @@ export function pop(gain = 0.07) {
   o.stop(t + 0.2);
 }
 
-/** Three quiet ascending notes for finishing a set of things on the website. */
-export function sparkle() {
+function playNotes(notes: readonly number[], spacing: number, volume: number, decay: number) {
   const ac = audio();
   if (!ac) return;
-  [659.25, 880, 1318.5].forEach((f, i) => {
-    const t = ac.currentTime + i * 0.09;
+  notes.forEach((f, i) => {
+    const t = ac.currentTime + i * spacing;
     const o = ac.createOscillator();
     o.type = "triangle";
     o.frequency.value = f;
     const g = ac.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.06, t + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    g.gain.exponentialRampToValueAtTime(volume, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
     o.connect(g).connect(ac.destination);
     o.start(t);
-    o.stop(t + 0.55);
+    o.stop(t + decay);
   });
+}
+
+/** Three quiet ascending notes for finishing a set of things on the website. */
+export const sparkle = () => playNotes([659.25, 880, 1318.5], 0.09, 0.06, 0.5);
+
+export function calculatorSound(event: "key" | "control" | "result" | "error") {
+  switch (event) {
+    case "key": wood(0, 0.09); break;
+    case "control": playNotes([440], 0, 0.056, 0.09); break;
+    case "result": playNotes([659.25, 987.77, 1318.5], 0.065, 0.075, 0.29); break;
+    case "error": playNotes([349.23, 196], 0.085, 0.08, 0.19); break;
+  }
 }

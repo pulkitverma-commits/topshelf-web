@@ -1,5 +1,5 @@
 /**
- * Calculator engine with the same rules as CalculatorEngine.swift in the app:
+ * Calculator engine for the web demo:
  * × ÷ before + −, brackets (unclosed ones close implicitly), ± for negatives,
  * and % as "per cent of": 50 + 10 % → 55, 10 % → 0.1. Up to 15 digits.
  */
@@ -11,11 +11,14 @@ export type Token =
   | { t: "close" };
 export type Op = "+" | "−" | "×" | "÷";
 export type CalcError = "div0" | "invalid" | "overflow";
+export type CalcEntry = { expr: string; v: number; detail?: string };
 export interface CalcState {
   tokens: Token[];
   justEvaluated: boolean;
+  completedExpression?: string;
+  completedDetail?: string;
   error: CalcError | null;
-  history: { expr: string; v: number }[];
+  history: CalcEntry[];
 }
 export type PressResult = "ok" | "equals" | CalcError;
 
@@ -35,10 +38,11 @@ export function fmtTyped(s: string) {
 export function fmtNum(v: number) {
   if (Object.is(v, -0)) v = 0;
   const a = Math.abs(v);
-  if (a !== 0 && a < 1e-9) return v.toExponential(4).replace("-", "−");
-  return v.toLocaleString("en-US", { maximumFractionDigits: 10 }).replace("-", "−");
+  if (a !== 0 && a < 1e-9) return v.toExponential().replaceAll("-", "−");
+  return v.toLocaleString("en-US", { maximumSignificantDigits: MAX_DIGITS }).replace("-", "−");
 }
-const rawOf = (v: number) => String(parseFloat(v.toPrecision(12)));
+const rawFormatter = new Intl.NumberFormat("en-US", { useGrouping: false, maximumSignificantDigits: MAX_DIGITS });
+const rawOf = (v: number) => rawFormatter.format(v === 0 ? 0 : v);
 const isNum = (t?: Token): t is { t: "num"; s: string } => !!t && t.t === "num";
 
 export function exprText(tokens: Token[], closeAll = false) {
@@ -62,6 +66,10 @@ export function evaluate(tokens: Token[]): number {
     const tk = peek();
     if (!tk) throw new Err("invalid");
     if (tk.t === "num") {
+      if (tk.s === "-" && tokens[i + 1]?.t === "open") {
+        i++;
+        return -primary();
+      }
       if (tk.s === "-" || tk.s === "") throw new Err("invalid");
       i++;
       return parseFloat(tk.s);
@@ -114,8 +122,9 @@ export function evaluate(tokens: Token[]): number {
   }
   const v = add();
   if (i < tokens.length) throw new Err("invalid");
-  if (!Number.isFinite(v) || Math.abs(v) >= 1e15) throw new Err("overflow");
-  return parseFloat(v.toPrecision(12));
+  const result = Number(v.toPrecision(MAX_DIGITS));
+  if (!Number.isFinite(result) || Math.abs(result) >= 1e15) throw new Err("overflow");
+  return result === 0 ? 0 : result;
 }
 
 export function preview(state: CalcState) {
@@ -169,7 +178,10 @@ export function press(prev: CalcState, k: string): { state: CalcState; result: P
     if (!l) {
       if (o === "−") T.push({ t: "num", s: "-" });
       else T.push({ t: "num", s: "0" }, { t: "op", o });
-    } else if (l.t === "op") l.o = o;
+    } else if (l.t === "op") {
+      if (o === "−") T.push({ t: "num", s: "-" });
+      else l.o = o;
+    }
     else if (l.t === "open") {
       if (o === "−") T.push({ t: "num", s: "-" });
     } else if (isNum(l) && l.s === "-") {
@@ -205,7 +217,9 @@ export function press(prev: CalcState, k: string): { state: CalcState; result: P
     if (!T.length || s.justEvaluated) return { state: s, result: "ok" };
     try {
       const v = evaluate(T);
-      s.history = [{ expr: exprText(T, true), v }, ...s.history].slice(0, 12);
+      s.completedExpression = exprText(T, true);
+      s.completedDetail = undefined;
+      s.history = [{ expr: s.completedExpression, v }, ...s.history].slice(0, 12);
       s.tokens = [{ t: "num", s: rawOf(v) }];
       s.justEvaluated = true;
       return { state: s, result: "equals" };
@@ -218,13 +232,14 @@ export function press(prev: CalcState, k: string): { state: CalcState; result: P
   return { state: s, result: "ok" };
 }
 
-export function fromHistory(prev: CalcState, v: number): CalcState {
-  return { ...prev, tokens: [{ t: "num", s: rawOf(v) }], justEvaluated: true, error: null };
+export function fromHistory(prev: CalcState, entry: CalcEntry): CalcState {
+  return { ...prev, tokens: [{ t: "num", s: rawOf(entry.v) }], justEvaluated: true, completedExpression: entry.expr, completedDetail: entry.detail, error: null };
 }
 
 /** Main display text: the number being typed, or the live result. */
 export function mainText(state: CalcState) {
   const l = state.tokens[state.tokens.length - 1];
+  if (state.justEvaluated && isNum(l)) return fmtNum(Number(l.s));
   if (isNum(l) && l.s !== "-") return fmtTyped(l.s);
   if (isNum(l)) return "−";
   const pv = preview(state);

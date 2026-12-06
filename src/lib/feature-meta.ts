@@ -10,7 +10,7 @@ export const FEATURE_META: Record<FeatureId, { Icon: LucideIcon; bg: string; fg:
   notes: { Icon: StickyNote, bg: "#FFF0CF", fg: "#9A6A00", slug: "quick-notes", seo: "Quick notes you can jot without leaving your app" },
   live: { Icon: Radio, bg: "#E6F1FF", fg: "#2368C4", slug: "live-activities", seo: "Battery, connected devices and background tasks, shown quietly" },
   wellness: { Icon: Droplet, bg: "#DFF4F7", fg: "#16808F", slug: "wellness", seo: "Water, posture and eye-rest nudges for Mac" },
-  calc: { Icon: Calculator, bg: "#F3F0E8", fg: "#6B5A2E", slug: "calculator", seo: "A calculator with live results and a tiny friend called Digit" },
+  calc: { Icon: Calculator, bg: "#F3F0E8", fg: "#6B5A2E", slug: "calculator", seo: "A calculator with live results, keyboard input and calculation history" },
   inbox: { Icon: Inbox, bg: "#E8EEFF", fg: "#3651C9", slug: "inbox", seo: "Mail and WhatsApp unread counts, without reading your messages" },
   scores: { Icon: Trophy, bg: "#E5F6E0", fg: "#2F7D1F", slug: "live-scores", seo: "Live cricket, football, NBA and NFL scores on your Mac" },
   clipboard: { Icon: ClipboardList, bg: "#F1E9FF", fg: "#7A3FD1", slug: "clipboard-history", seo: "Clipboard history for Mac that skips passwords" },

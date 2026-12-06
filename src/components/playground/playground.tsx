@@ -34,7 +34,7 @@ export const DEMOS: Record<FeatureId, React.ComponentType> = {
   focus: lazy("FocusDemo"),
   live: lazyExtra("LiveDemo"),
   wellness: lazyModule("WellnessDemo"),
-  calc: lazyModule("CalcDemo"),
+  calc: dynamic(() => import("./calculator-demo").then((m) => m.CalculatorDemo), { ssr: false, loading: StageSkeleton }),
   inbox: lazyModule("InboxDemo"),
   scores: lazyModule("ScoresDemo"),
   clipboard: lazyModule("ClipboardDemo"),
@@ -164,11 +164,11 @@ export function Playground() {
               )}
             </motion.div>
           </AnimatePresence>
-          <div className={cn("relative h-[500px] overflow-hidden rounded-3xl transition-colors duration-500 sm:h-[460px]", feature.stage)}>
+          <div className={cn("relative overflow-hidden rounded-3xl transition-colors duration-500", feature.id === "calc" ? "calc-stage" : "h-[500px] sm:h-[460px]", feature.stage)}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={feature.id}
-                className="absolute inset-0"
+                className={feature.id === "calc" ? "relative" : "absolute inset-0"}
                 initial={{ opacity: 0, y: -12, scale: 0.985 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.99 }}

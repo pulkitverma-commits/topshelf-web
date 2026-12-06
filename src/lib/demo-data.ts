@@ -125,10 +125,10 @@ export const FEATURES: Feature[] = [
   {
     id: "calc",
     label: "Calculator",
-    kicker: "Calculator & Digit",
-    title: "A calculator with a friend.",
-    body: "Candy-glass keys, rolling digits, a live result and a history tape. Meet Digit: it follows your keys, cheers when you press =, gets dizzy if you divide by zero, and dozes off when you leave it alone.",
-    stage: "bg-lavender",
+    kicker: "Calculator",
+    title: "Everyday math and business calculations.",
+    body: "Try the web calculator with rolling digits, history, and presets for tax, discounts, margin, markup, and break-even.",
+    stage: "calc-stage-yellow",
   },
   {
     id: "inbox",
