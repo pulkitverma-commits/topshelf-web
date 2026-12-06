@@ -6,7 +6,7 @@ import { GuideNote, Tilt } from "@/components/delight/interactive";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowUpRight, Bell, Clock, Command, Download, MousePointer2, Timer } from "lucide-react";
-import { NEXT_UPDATE } from "@/lib/pages";
+import { DEVELOPMENT_FEATURES } from "@/lib/pages";
 import { EXTRA_PAGES, FEATURE_META } from "@/lib/feature-meta";
 import { useApp, type AlertStyle } from "@/components/app-provider";
 import { MenuBar, Wallpaper } from "@/components/mac/macbook";
@@ -348,7 +348,7 @@ export function NewIn11() {
           <ClipboardCard />
         </div>
         <AlsoInPreview />
-        {NEXT_UPDATE.length > 0 && <NextUpdate />}
+        <DevelopmentBuilds />
       </div>
     </section>
   );
@@ -389,17 +389,16 @@ function AlsoInPreview() {
   );
 }
 
-/** Built after the preview was cut: honest about what the download does not contain yet. */
-function NextUpdate() {
+function DevelopmentBuilds() {
   return (
     <Reveal className="mt-8 rounded-[26px] bg-peach p-5 text-[#5a2a0c] sm:p-6">
       <p className="m-0 flex items-center gap-2 font-display text-[17px] font-semibold">
         <Clock className="size-4" strokeWidth={1.8} aria-hidden="true" />
-        Coming in the next update
+        In development builds
       </p>
-      <p className="m-0 mt-1 text-[14px] text-[#8A3D12]">Built since the preview was made, so not in today&apos;s download.</p>
+      <p className="m-0 mt-1 text-[14px] text-[#8A3D12]">Try these features in the browser while the Mac builds are being tested.</p>
       <ul className="m-0 mt-4 grid list-none gap-2.5 p-0 sm:grid-cols-2">
-        {NEXT_UPDATE.map((n) => (
+        {DEVELOPMENT_FEATURES.map((n) => (
           <li key={n.h}>
             <a href={n.href} className="flex h-full flex-col gap-1 rounded-[18px] bg-white/70 p-4 transition-colors hover:bg-white">
               <b className="font-display text-[15px] font-semibold">{n.h}</b>

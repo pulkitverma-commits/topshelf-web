@@ -165,9 +165,44 @@ export const WELLNESS_PAGE = {
   next: "A new line-icon design for all nine reminders, replacing the glossy 3D icons.",
 };
 
-/** 1.1 work that is committed but not in the 1.1 preview DMG (build 93c9bdf). */
-/** Built but not in the current download. Empty when the newest build contains everything. */
-export const NEXT_UPDATE: { h: string; p: string; href: string }[] = [];
+export const DEVELOPMENT_FEATURES = FEATURES.filter((feature) => feature.development).map((feature) => ({
+  h: feature.label,
+  p: FEATURE_META[feature.id].seo,
+  href: `/features/${FEATURE_META[feature.id].slug}`,
+}));
+
+export const DEVELOPMENT_NOTES = [
+  ...DEVELOPMENT_FEATURES,
+  { h: "Drag attachments into the Shelf", p: "Add supported attachments by dragging them from Mail or WhatsApp, then drag the file out to the app that needs it.", href: "/features/file-shelf" },
+  { h: "Recent mail at a glance", p: "Inbox can show the sender, subject and time of recent mail from the Mac’s local Mail index.", href: "/features/inbox" },
+];
+
+const MODULE_POINTS: Partial<Record<FeatureId, { h: string; p: string }[]>> = {
+  clipboard: CLIPBOARD_PAGE.points,
+  wellness: WELLNESS_PAGE.points,
+  cloud: [
+    { h: "Pick a drive", p: "Connect a Google Drive or OneDrive account in Settings › Cloud Save. TopShelf creates a TopShelf folder in the connected drive and stores sign-in tokens in the macOS Keychain." },
+    { h: "Save in two places", p: "Press ⌃⌥⌘S with a file selected in Finder, copied to the clipboard or being dragged. Change the shortcut in Settings." },
+    { h: "Recover from upload failures", p: "A pending badge stays on the Shelf copy. Retry, manage full storage, or keep the file on the Shelf only." },
+    { h: "See the upload status", p: "Cloud Save settings show your connected account, available storage information and sync status." },
+  ],
+  health: [
+    { h: "Check this Mac", p: "See charge, power status, thermal state and available storage. TopShelf can alert you when battery or storage runs low." },
+    { h: "Check connected accessories", p: "Track battery levels for Bluetooth accessories that expose them through macOS. TopShelf can also notify you when an accessory unexpectedly disconnects." },
+    { h: "Choose your thresholds", p: "Set per-device battery thresholds, quiet hours and snooze options to control when alerts appear." },
+    { h: "Plan ahead for meetings", p: "Turn on before-meeting checks to get a warning when a selected device needs charging." },
+    { h: "Optional account sync", p: "Development builds can connect Device Health to a supported TopShelf account for syncing device readings and settings." },
+  ],
+  shelf: [
+    { h: "Park and retrieve files", p: "Drag items onto the Shelf and drag a copy back out to the app you want to use. Quick Look and Finder actions sit in the file’s menu." },
+    { h: "Watch a folder", p: "Choose folders such as Downloads to bring in files as they finish downloading." },
+    { h: "Attachment support in development builds", p: "Drag supported attachments from Mail or WhatsApp directly to the Shelf." },
+  ],
+  inbox: [
+    { h: "Pick your accounts", p: "The Inbox module can show unread counts for the accounts you have set up in Mail and for WhatsApp." },
+    { h: "Mail headers in development builds", p: "The local Mail index can provide the sender, subject and time of recent mail." },
+  ],
+};
 
 export interface Release {
   version: string;
@@ -232,12 +267,13 @@ export interface FeaturePage {
   next?: string;
   stage: string;
   experimental?: boolean;
+  development?: boolean;
   /** Announced but not in the downloadable build yet. */
   upcoming?: boolean;
 }
 
 export function featurePages(): FeaturePage[] {
-  const modules = FEATURES.filter((f) => siteConfig.flags.aiWorkspace || !f.experimental).map((f: Feature) => ({
+  const modules = FEATURES.filter((f) => f.id !== "send" && (siteConfig.flags.aiWorkspace || !f.experimental)).map((f: Feature) => ({
     slug: FEATURE_META[f.id].slug,
     id: f.id,
     label: f.label,
@@ -248,10 +284,11 @@ export function featurePages(): FeaturePage[] {
     next: f.id === "wellness" ? WELLNESS_PAGE.next : f.next,
     stage: f.stage,
     experimental: f.experimental,
-    points: f.id === "clipboard" ? CLIPBOARD_PAGE.points : f.id === "wellness" ? WELLNESS_PAGE.points : undefined,
+    development: f.development,
+    points: MODULE_POINTS[f.id],
   }));
   return [
-    { slug: SEND_PAGE.slug, label: SEND_PAGE.label, kicker: SEND_PAGE.kicker, title: SEND_PAGE.title, body: SEND_PAGE.body, seo: SEND_PAGE.seo, stage: "bg-[#E4F4F7]" },
+    { id: "send", slug: SEND_PAGE.slug, label: SEND_PAGE.label, kicker: SEND_PAGE.kicker, title: SEND_PAGE.title, body: SEND_PAGE.body, seo: SEND_PAGE.seo, stage: "bg-[#E4F4F7]" },
     { ...BREAKS_PAGE, stage: "bg-mint" },
     { ...CELEBRATION_PAGE, stage: "bg-lavender" },
     { slug: SENSE_PAGE.slug, label: SENSE_PAGE.label, kicker: SENSE_PAGE.kicker, title: SENSE_PAGE.title, body: SENSE_PAGE.body, seo: SENSE_PAGE.seo, stage: "bg-[#EAF4FB]" },

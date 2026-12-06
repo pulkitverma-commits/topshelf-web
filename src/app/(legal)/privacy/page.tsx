@@ -4,7 +4,7 @@ import { PageHead, Prose, Subpage } from "@/components/site/subpage";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: "TopShelf has no accounts, analytics, telemetry or crash reporting. Here is exactly what the app and this website do with data.",
+  description: "How TopShelf stores app data on your Mac and handles the online features you choose to use.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -12,29 +12,32 @@ export default function PrivacyPage() {
   const mail = `mailto:${siteConfig.email}`;
   return (
     <Subpage crumbs={[{ name: "Privacy", path: "/privacy" }]}>
-      <PageHead kicker="Last updated 6 November 2026" title={<>Privacy <b>policy.</b></>} lead={`${siteConfig.company} makes TopShelf. This policy explains what the TopShelf app for Mac and this website do with data. The short version: almost everything stays on your Mac.`} />
+      <PageHead kicker="Last updated 6 December 2026" title={<>Privacy <b>policy.</b></>} lead={`${siteConfig.company} makes TopShelf. This policy explains what the TopShelf app for Mac and this website do with data. Most app data stays on your Mac.`} />
       <Prose>
         <h2>The short version</h2>
         <ul>
-          <li>No accounts. You never sign up or sign in to use TopShelf.</li>
+          <li>You can use TopShelf without signing up. Connected features ask for the sign-in they need when you set them up.</li>
           <li>No analytics, telemetry or crash reporting in the app.</li>
           <li>Permissions are asked for only when you turn on a feature that needs them.</li>
-          <li>The app makes only three kinds of network request, described below.</li>
         </ul>
 
         <h2>What stays on your Mac</h2>
-        <p>Clipboard history, Shelf files, notes, break statistics and wellness history are stored on your Mac and are not sent to us. API keys you add for the Assistant are stored in the macOS Keychain.</p>
+        <p>Clipboard history, Shelf copies, notes, break statistics and wellness history are stored on your Mac by default. API keys and Cloud Save sign-in tokens are stored in the macOS Keychain.</p>
 
         <h2>Network requests the app makes</h2>
         <ol>
           <li><strong>Album artwork</strong> for the song that is playing in Apple Music or Spotify.</li>
           <li><strong>Assistant requests you start</strong>, including clipboard AI actions you pick. These go to the provider you configure (Claude, an OpenAI-compatible endpoint, or a local Ollama model), under that provider&apos;s own privacy terms. Nothing is sent until you start a request.</li>
           <li><strong>Live scores</strong>, only if you turn Live Scores on, and only for the competitions you follow.</li>
+          <li><strong>Send Securely</strong> sends content you choose to OnePeek after encrypting it on your Mac.</li>
+          <li><strong>iCloud sync</strong> can sync settings and quick notes through your Apple Account on builds signed for iCloud.</li>
+          <li><strong>Cloud Save, in development builds:</strong> after you connect a drive, files you send with the Cloud Save shortcut upload to the TopShelf folder in your Google Drive or OneDrive account.</li>
+          <li><strong>Device Health sync, in development builds:</strong> when you link a supported account and turn on sync, selected device readings and settings are sent to that account.</li>
         </ol>
 
         <h2>Features that read other apps</h2>
         <ul>
-          <li><strong>Mail (Inbox):</strong> off until you turn it on. TopShelf reads only the unread count for each account, about once a minute while Mail is running. It never reads messages, senders or subjects, and never opens Mail.</li>
+          <li><strong>Mail (Inbox):</strong> off until you turn it on. The public preview reads unread counts while Mail is running. Development builds can use the local Mail index to show the sender, subject and time of recent messages.</li>
           <li><strong>WhatsApp:</strong> only the unread count.</li>
           <li><strong>Calendar:</strong> read-only, to show your next event.</li>
           <li><strong>Clipboard:</strong> off until you turn it on. It never records passwords, password-manager copies, or anything that looks like a key, token or card number. From 1.1, one-time codes are deleted after two minutes, or you can choose never to record them.</li>

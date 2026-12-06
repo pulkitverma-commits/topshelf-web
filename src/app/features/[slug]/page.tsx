@@ -4,6 +4,7 @@ import { ArrowRight, Clock, Download, ExternalLink, KeyRound, ShieldCheck, Spark
 import { siteConfig } from "@/config/site";
 import { JsonLd, PageHead, Subpage } from "@/components/site/subpage";
 import { DownloadButton } from "@/components/delight/download";
+import { ButtonLink } from "@/components/ui/primitives";
 import { FeatureDemo } from "@/components/site/feature-demo";
 import { SenseDemo } from "@/components/sense/sense-demo";
 import { BREAKS_PAGE, CELEBRATION_PAGE, SENSE_PAGE, SEND_PAGE, THEMES_PAGE, featurePages } from "@/lib/pages";
@@ -49,7 +50,8 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
   const goodToKnow = [
     {
       q: `Is ${p.label} included in the free trial?`,
-      a: p.upcoming
+      a: p.development ? `${p.label} is available in development builds. You can try its browser demo above.`
+        : p.upcoming
         ? `${p.label} arrives in the next update. Everything in the current build is yours to try free for ${siteConfig.offers.trial.length}, with no card and no sign-up.`
         : `Yes. Every TopShelf feature, ${p.label} included, is free for ${siteConfig.offers.trial.length} with no card and no sign-up.`,
     },
@@ -79,7 +81,14 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
         }}
       />
       <PageHead kicker={p.kicker} title={p.title} lead={p.body}>
-        <div className="flex flex-wrap items-center gap-3">
+        {p.development ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <ButtonLink variant="outline" href="#feature-demo">
+              Try the browser demo <ArrowRight className="size-4" aria-hidden="true" />
+            </ButtonLink>
+            <span className="rounded-full bg-peach px-3 py-1.5 text-sm text-[#8A3D12]">Development build</span>
+          </div>
+        ) : <div className="flex flex-wrap items-center gap-3">
           <DownloadButton>
             <Download className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
             {p.upcoming ? "Download TopShelf free" : `Try ${p.label} free`}
@@ -88,7 +97,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
             {p.upcoming ? `${p.label} arrives in the next update. ` : ""}
             Free for {siteConfig.offers.trial.length}, then {siteConfig.offers.lifetime.price} once
           </span>
-        </div>
+        </div>}
       </PageHead>
 
       {p.experimental && <p className="m-0 mb-4 inline-flex rounded-full bg-lavender px-3 py-1.5 text-[13px] text-accent-deep">Experimental</p>}
@@ -99,12 +108,13 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
         </p>
       )}
 
-      {p.id ? (
-        <section aria-label={`${p.label} demo`} className="pb-6">
+      {p.id && (
+        <section id="feature-demo" aria-label={`${p.label} demo`} className="scroll-mt-24 pb-6">
           <p className="m-0 mb-3 font-hand text-2xl">go on, it works. try it ↓</p>
           <FeatureDemo id={p.id} stage={p.stage} />
         </section>
-      ) : isSend ? (
+      )}
+      {isSend ? (
         <section aria-label="How Send Securely works" className="pb-6">
           <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
             {SEND_PAGE.steps.map((step, n) => {
@@ -173,13 +183,13 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
             Try every finish in the live customiser <ArrowRight className="size-4" aria-hidden="true" />
           </a>
         </p>
-      ) : (
+      ) : !p.id ? (
         <p className="m-0 pb-6 text-[17px]">
           <a className="inline-flex items-center gap-1.5 underline underline-offset-4" href="/#breaks">
             Try a real break on the home page <ArrowRight className="size-4" aria-hidden="true" />
           </a>
         </p>
-      )}
+      ) : null}
 
       {(extra || p.next) && (
         <section aria-labelledby="details" className="py-12">

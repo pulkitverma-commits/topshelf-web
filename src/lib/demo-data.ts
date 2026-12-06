@@ -39,6 +39,8 @@ export const INITIAL_FILES: DemoFile[] = [
 export type FeatureId =
   | "music"
   | "shelf"
+  | "cloud"
+  | "send"
   | "calendar"
   | "focus"
   | "notes"
@@ -49,6 +51,7 @@ export type FeatureId =
   | "scores"
   | "clipboard"
   | "system"
+  | "health"
   | "all"
   | "assistant";
 
@@ -62,6 +65,7 @@ export interface Feature {
   /** What changed in 1.1. */
   next?: string;
   experimental?: boolean;
+  development?: boolean;
 }
 
 export const FEATURES: Feature[] = [
@@ -81,6 +85,23 @@ export const FEATURES: Feature[] = [
     body: "Park files at the top of your screen and drag them out wherever they're needed. Quick Look, copy path, reveal in Finder. Watch folders like Downloads so finished downloads appear on their own; partial downloads are ignored and originals are never touched.",
     stage: "bg-mint",
     next: "TopShelf opens on the Shelf by default, ⌘-drag any file anywhere to add it, and folders and apps drag back out too.",
+  },
+  {
+    id: "cloud",
+    label: "Cloud Save",
+    kicker: "Cloud Save",
+    title: "One shortcut. A copy in two places.",
+    body: "Send a Finder selection, a copied file or a file you’re dragging to your local Shelf and the TopShelf folder in Google Drive or OneDrive. Uploads run in the background, and files stay on the Shelf while a retry is pending.",
+    stage: "bg-[#E6E9FF]",
+    development: true,
+  },
+  {
+    id: "send",
+    label: "Send Securely",
+    kicker: "Send Securely · powered by OnePeek",
+    title: "Send a private link that expires.",
+    body: "Share a file, screenshot, text or clipboard content with end-to-end encryption. Set an expiry, a view limit or a passphrase, and revoke a link from My Shares.",
+    stage: "bg-[#E4F4F7]",
   },
   {
     id: "calendar",
@@ -103,7 +124,7 @@ export const FEATURES: Feature[] = [
     label: "Notes",
     kicker: "Quick Notes",
     title: "Catch a thought before it's gone.",
-    body: "Jot it down in a second, right where your cursor already is. Notes stay on your Mac.",
+    body: "Jot something down without switching apps. Quick notes are saved on your Mac, with optional iCloud sync in builds signed for iCloud.",
     stage: "bg-sand",
   },
   {
@@ -164,11 +185,20 @@ export const FEATURES: Feature[] = [
     stage: "bg-[#F2F2F0]",
   },
   {
+    id: "health",
+    label: "Device Health",
+    kicker: "Device Health · beta",
+    title: "See what needs attention before it runs out.",
+    body: "Get a heads-up when your Mac battery or storage runs low, or when a supported accessory reports a low battery or disconnects. Set thresholds, quiet hours and a snooze that fit your day.",
+    stage: "bg-[#F7EAD9]",
+    development: true,
+  },
+  {
     id: "all",
     label: "All & quick actions",
     kicker: "Pinned modules",
     title: "Pin what you use. Find everything else.",
-    body: "Pin up to eight modules to the tab bar. Everything else lives in All, a grid of colourful tiles, with one-tap quick actions: take a break, a 25-minute focus timer, log water, screenshot, new note and settings.",
+    body: "Pin up to eight modules to the tab bar. Find the rest in All, alongside quick actions for a break, a 25-minute focus timer, logging water, a screenshot or a new note. Keep favourite apps and links in the Launcher.",
     stage: "bg-sand",
   },
   {
@@ -210,7 +240,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "Which versions of macOS are supported?",
-    a: "macOS 14 Sonoma or later, on Apple silicon or Intel. The 1.1 preview download is a 3.8 MB universal disk image. The Glass theme uses Liquid Glass on macOS 26 and later.",
+    a: "macOS 14 Sonoma or later, on Apple silicon or Intel. The Glass theme uses Liquid Glass on macOS 26 and later.",
   },
   {
     q: "Which music players work?",
@@ -233,8 +263,8 @@ export const FAQS: Faq[] = [
     a: "That's the Celebration alert, new in 1.1: a short stinger with a headline like TIME'S UP! or MEETING!, then the details. Prefer something calmer? Choose Colour flash or None in Settings › Appearance › Alert animation. With Reduce Motion it's a short fade.",
   },
   {
-    q: "Does Inbox read my email?",
-    a: "No. Inbox is off until you turn it on. When it's on, it reads only Mail's unread count for each account and announces new mail when a count goes up. It never reads messages, senders or subjects.",
+    q: "What does Inbox read from Mail?",
+    a: "Inbox is off by default. The public preview reads unread counts while Mail is running. Development builds can use the local Mail index to show the sender, subject and time of recent messages.",
   },
   {
     q: "Will TopShelf slow down Mail?",
@@ -278,11 +308,11 @@ export const FAQS: Faq[] = [
   },
   {
     q: "When is 1.1 out?",
-    a: "A 1.1 preview is the download on this site today, with Celebration alerts, opening on the Shelf, staying open while you use it, install and start at login, clipboard upgrades and Breaks. A few things built since then (Sense, Recent Apps in Calendar, the wellness line icons and iCloud sync) are not in it yet and will arrive in the next disk image. There is no date for that yet.",
+    a: "The current 1.1 preview includes the redesigned calculator, Sense, Send Securely, Breaks and Celebration alerts. Cloud Save and Device Health are in development builds, and you can try simulations of both on this site.",
   },
   {
     q: "Does Sense record me?",
-    a: "No. Sense is off by default and asks for camera access only after you enable the module, agree to its explanation and press Start. Frames are analysed in memory on your Mac and discarded: no video is recorded, nothing is uploaded, and there is no face recognition. Only numbers are kept (blink and head-orientation summaries per minute, check-ins, reminders), in a plain JSON file you can export or delete at any time. The camera light stays on for the whole session, and Sense is not in the current preview build.",
+    a: "Sense is off by default and asks for camera access after you enable the module, review its explanation and press Start. It analyses and discards frames in memory. Your blink and head-orientation summaries, check-ins and reminders stay on your Mac in a JSON file you can export or delete. The camera light stays on during a session.",
   },
   {
     q: "Is the Sense pulse reading medical?",

@@ -5,10 +5,9 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { useDelight } from "@/components/delight/delight-provider";
-import { GuideNote } from "@/components/delight/interactive";
 import { siteConfig } from "@/config/site";
 import { FEATURES, type FeatureId } from "@/lib/demo-data";
-import { EXTRA_PAGES } from "@/lib/feature-meta";
+import { EXTRA_PAGES, FEATURE_META } from "@/lib/feature-meta";
 import { SENSE_PAGE } from "@/lib/pages";
 import { SectionHeading } from "@/components/ui/motion-primitives";
 import { cn, easeOut, spring } from "@/lib/utils";
@@ -25,10 +24,14 @@ const lazyExtra = <T extends keyof typeof import("./extra-demos")>(name: T) =>
   dynamic(() => import("./extra-demos").then((m) => m[name]), { ssr: false, loading: StageSkeleton });
 const lazyModule = <T extends keyof typeof import("./module-demos")>(name: T) =>
   dynamic(() => import("./module-demos").then((m) => m[name]), { ssr: false, loading: StageSkeleton });
+const lazySharing = <T extends keyof typeof import("./cloud-save-demos")>(name: T) =>
+  dynamic(() => import("./cloud-save-demos").then((m) => m[name]), { ssr: false, loading: StageSkeleton });
 
 export const DEMOS: Record<FeatureId, React.ComponentType> = {
   music: MusicDemo,
   shelf: lazy("ShelfDemo"),
+  cloud: lazySharing("CloudSaveDemo"),
+  send: lazySharing("SendSecurelyDemo"),
   calendar: lazy("CalendarDemo"),
   notes: lazy("NotesDemo"),
   focus: lazy("FocusDemo"),
@@ -39,19 +42,27 @@ export const DEMOS: Record<FeatureId, React.ComponentType> = {
   scores: lazyModule("ScoresDemo"),
   clipboard: lazyModule("ClipboardDemo"),
   system: lazyModule("SystemDemo"),
+  health: lazySharing("DeviceHealthDemo"),
   all: lazyModule("AllDemo"),
   assistant: lazyModule("AssistantDemo"),
 };
 
+const visibleFeatures = FEATURES.filter((feature) => siteConfig.flags.aiWorkspace || !feature.experimental);
+const groups: { label: string; ids: FeatureId[] }[] = [
+  { label: "Everyday tools", ids: ["music", "calendar", "focus", "notes", "calc", "all", "assistant"] },
+  { label: "Files & sharing", ids: ["shelf", "cloud", "send", "clipboard"] },
+  { label: "Wellness & status", ids: ["wellness", "live", "system", "health", "inbox", "scores"] },
+];
+
 export function Playground() {
-  const features = FEATURES.filter((f) => siteConfig.flags.aiWorkspace || !f.experimental);
-  const [active, setActive] = useState<FeatureId>(features[0].id);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const feature = features.find((f) => f.id === active) ?? features[0];
+  const [active, setActive] = useState<FeatureId>(visibleFeatures[0].id);
+  const tabRefs = useRef<Partial<Record<FeatureId, HTMLButtonElement | null>>>({});
+  const feature = visibleFeatures.find((f) => f.id === active) ?? visibleFeatures[0];
+  const group = groups.find((g) => g.ids.includes(feature.id)) ?? groups[0];
+  const features = visibleFeatures.filter((f) => group.ids.includes(f.id));
   const Demo = DEMOS[feature.id];
   const { mark } = useDelight();
   const mounted = useRef(false);
-  const panelRef = useRef<HTMLDivElement>(null);
 
   // A module counts as tried once it is picked or touched.
   useEffect(() => {
@@ -59,18 +70,18 @@ export function Playground() {
       mounted.current = true;
       return;
     }
-    mark(`m-${active}`, tabRefs.current[features.findIndex((f) => f.id === active)]);
+    mark(`m-${active}`, tabRefs.current[active]);
   }, [active]);
 
   // Other sections can open a tab here ("Try it in the playground").
   useEffect(() => {
     const onPick = (e: Event) => {
       const id = (e as CustomEvent<FeatureId>).detail;
-      if (features.some((f) => f.id === id)) setActive(id);
+      if (visibleFeatures.some((f) => f.id === id)) setActive(id);
     };
     window.addEventListener("topshelf:feature", onPick);
     return () => window.removeEventListener("topshelf:feature", onPick);
-  }, [features]);
+  }, []);
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const keys: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
@@ -78,36 +89,52 @@ export function Playground() {
       e.preventDefault();
       const idx = e.key === "Home" ? 0 : features.length - 1;
       setActive(features[idx].id);
-      tabRefs.current[idx]?.focus();
+      tabRefs.current[features[idx].id]?.focus();
       return;
     }
     if (!(e.key in keys)) return;
     e.preventDefault();
     const next = (i + keys[e.key] + features.length) % features.length;
     setActive(features[next].id);
-    tabRefs.current[next]?.focus();
+    tabRefs.current[features[next].id]?.focus();
   };
 
   return (
     <section id="features" aria-labelledby="features-title" className="py-24 sm:pb-[140px] sm:pt-20">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-8">
-        <SectionHeading id="features-title" kicker="Feature playground · 14 modules">
-          Everything you need. <b>Right where you need it.</b>
+        <SectionHeading id="features-title" kicker="Feature playground">
+          Explore TopShelf <b>in motion.</b>
         </SectionHeading>
 
-        <div className="relative">
-          <GuideNote arrow="down-left" rotate={-4} className="absolute -top-[58px] right-2 hidden lg:flex">
-            pick any. they all work.
-          </GuideNote>
+        <div role="group" aria-label="Feature categories" className="mt-8 flex flex-wrap gap-2">
+          {groups.map((section) => (
+            <button
+              key={section.label}
+              type="button"
+              aria-pressed={section === group}
+              onClick={() => {
+                const first = visibleFeatures.find((f) => section.ids.includes(f.id));
+                if (section !== group && first) setActive(first.id);
+              }}
+              className={cn(
+                "relative min-h-11 rounded-full px-4 font-display text-[15px] font-semibold transition-colors",
+                section === group ? "text-white" : "bg-ink/[.05] text-ink hover:bg-ink/[.09]",
+              )}
+            >
+              {section === group && <motion.span layoutId="feature-category" className="absolute inset-0 rounded-full bg-ink" transition={spring} />}
+              <span className="relative">{section.label}</span>
+            </button>
+          ))}
         </div>
-        <div role="tablist" aria-label="TopShelf features" className="no-scrollbar mt-11 flex gap-1.5 overflow-x-auto px-0.5 py-1">
+        <div role="tablist" aria-label={group.label} className="mt-4 flex flex-wrap gap-1.5">
           {features.map((f, i) => {
             const selected = f.id === feature.id;
+            const Icon = FEATURE_META[f.id].Icon;
             return (
               <button
                 key={f.id}
                 ref={(el) => {
-                  tabRefs.current[i] = el;
+                  tabRefs.current[f.id] = el;
                 }}
                 id={`tab-${f.id}`}
                 type="button"
@@ -118,12 +145,12 @@ export function Playground() {
                 onClick={() => setActive(f.id)}
                 onKeyDown={(e) => onKey(e, i)}
                 className={cn(
-                  "relative inline-flex h-11 flex-none items-center gap-2 rounded-full px-[18px] text-[15px] transition-colors duration-200",
-                  selected ? "text-white" : "text-[#3f3f3f] shadow-[inset_0_0_0_1px_var(--color-line-strong)] hover:bg-ink/[.04]",
+                  "relative inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm transition-colors duration-200 sm:px-4",
+                  selected ? "text-accent-deep" : "text-[#3f3f3f] shadow-[inset_0_0_0_1px_var(--color-line-strong)] hover:bg-ink/[.04]",
                 )}
               >
-                {selected && <motion.span layoutId="feature-tab" className="absolute inset-0 rounded-full bg-ink" transition={spring} />}
-                <span className="relative text-[11px] tabular-nums opacity-60">{String(i + 1).padStart(2, "0")}</span>
+                {selected && <motion.span layoutId="feature-tab" className="absolute inset-0 rounded-full bg-lavender" transition={spring} />}
+                <Icon className="relative size-4" strokeWidth={1.8} aria-hidden="true" />
                 <span className="relative">{f.label}</span>
               </button>
             );
@@ -132,8 +159,7 @@ export function Playground() {
 
         <div
           id="feature-panel"
-          ref={panelRef}
-          onPointerDown={() => mark(`m-${feature.id}`, tabRefs.current[features.findIndex((f) => f.id === feature.id)])}
+          onPointerDown={() => mark(`m-${feature.id}`, tabRefs.current[feature.id])}
           role="tabpanel"
           aria-labelledby={`tab-${feature.id}`}
           className="mt-[18px] grid items-center gap-6 rounded-[32px] bg-white p-4 shadow-[inset_0_0_0_1px_var(--color-line)] sm:p-[clamp(16px,2.6vw,36px)] md:gap-[clamp(24px,4vw,56px)] min-[901px]:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]"
@@ -150,6 +176,9 @@ export function Playground() {
               <p className="m-0 text-[13px] uppercase tracking-[.08em] text-muted">{feature.kicker}</p>
               <h3 className="m-0 text-balance font-display text-[clamp(26px,2.5vw,34px)] font-semibold leading-[1.1] tracking-[-.03em]">{feature.title}</h3>
               <p className="m-0 text-pretty text-[17px] text-muted">{feature.body}</p>
+              {feature.development && (
+                <span className="self-start rounded-full bg-peach px-3 py-1 text-[13px] font-medium text-[#8A3D12]">Development build</span>
+              )}
               {feature.next && (
                 <p className="m-0 rounded-2xl bg-lavender px-4 py-3 text-[15px] text-[#2b2f6b]">
                   <b className="mr-1.5 font-display font-semibold">New in 1.1.</b>
@@ -162,6 +191,9 @@ export function Playground() {
                   Experimental concept, not a confirmed feature
                 </span>
               )}
+              <a href={`/features/${FEATURE_META[feature.id].slug}`} className="inline-flex items-center gap-1.5 self-start text-sm font-medium underline underline-offset-4 hover:text-accent-deep">
+                Explore {feature.label} <ArrowUpRight className="size-4" aria-hidden="true" />
+              </a>
             </motion.div>
           </AnimatePresence>
           <div className={cn("relative overflow-hidden rounded-3xl transition-colors duration-500", feature.id === "calc" ? "calc-stage" : "h-[500px] sm:h-[460px]", feature.stage)}>
@@ -181,15 +213,17 @@ export function Playground() {
         </div>
 
         <SenseTeaser />
+        <div className="mt-5 flex justify-end">
+          <a href="/features" className="inline-flex items-center gap-1.5 text-[15px] font-medium underline underline-offset-4 hover:text-accent-deep">
+            Browse all features <ArrowUpRight className="size-4" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </section>
   );
 }
 
-/**
- * TopShelf Sense is announced for the next update and has no demo yet (it is not in the downloadable
- * build), so it sits under the playground as a plain teaser rather than a tab.
- */
+/** Sense has its own full-width simulation. */
 function SenseTeaser() {
   const m = EXTRA_PAGES.sense;
   return (
@@ -211,7 +245,7 @@ function SenseTeaser() {
         <span className="text-[15px] text-muted">{SENSE_PAGE.blurb}. Off by default, processed on your Mac, no video recorded.</span>
       </span>
       <span className="inline-flex items-center gap-1.5 text-[15px] underline underline-offset-4">
-        Read about Sense
+        Try the Sense demo
         <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
       </span>
     </a>

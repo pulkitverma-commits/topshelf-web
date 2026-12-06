@@ -3,7 +3,7 @@ import { Clock } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { PageHead, Subpage } from "@/components/site/subpage";
 import { DownloadButton } from "@/components/delight/download";
-import { RELEASES } from "@/lib/pages";
+import { DEVELOPMENT_NOTES, RELEASES } from "@/lib/pages";
 
 export const metadata: Metadata = {
   title: { absolute: "What's new in TopShelf for Mac: release notes" },
@@ -15,6 +15,19 @@ export default function ChangelogPage() {
   return (
     <Subpage crumbs={[{ name: "What's new", path: "/changelog" }]}>
       <PageHead kicker="Release notes" title={<>What&apos;s new in <b>TopShelf.</b></>} lead="Every release, newest first." />
+      <section aria-labelledby="in-development" className="mb-8 rounded-[26px] bg-peach p-5 sm:p-7">
+        <h2 id="in-development" className="m-0 font-display text-2xl font-semibold">In development builds</h2>
+        <ul className="m-0 mt-3 grid list-none gap-3 p-0 sm:grid-cols-2">
+          {DEVELOPMENT_NOTES.map((feature) => (
+            <li key={feature.h}>
+              <a href={feature.href} className="block h-full rounded-2xl bg-white/75 p-4 hover:bg-white">
+                <b className="font-display font-semibold">{feature.h}</b>
+                <span className="mt-1 block text-sm text-muted">{feature.p}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <ol className="m-0 flex list-none flex-col gap-8 p-0 pb-24">
         {RELEASES.map((r, ri) => (
           <li key={r.version} className="grid gap-5 rounded-[30px] bg-white p-6 shadow-[inset_0_0_0_1px_var(--color-line)] sm:p-9 lg:grid-cols-[minmax(0,3fr)_minmax(0,8fr)]">

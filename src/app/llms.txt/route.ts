@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 export function GET() {
   const u = siteConfig.url;
   const features = featurePages()
-    .map((p) => `- [${p.label}](${u}/features/${p.slug}): ${p.seo}${p.upcoming ? " (coming in the next update)" : ""}`)
+    .map((p) => `- [${p.label}](${u}/features/${p.slug}): ${p.seo}${p.development ? " (development build)" : p.upcoming ? " (coming in the next update)" : ""}`)
     .join("\n");
   const body = `# ${siteConfig.name}
 

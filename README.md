@@ -1,6 +1,6 @@
 # TopShelf — marketing website
 
-Interactive launch site for TopShelf, the macOS app that turns the MacBook notch into a workspace.
+The [gettopshelf.co](https://gettopshelf.co) site for TopShelf, the macOS app that turns the MacBook notch into a workspace.
 Built with Next.js (App Router), React, TypeScript, Tailwind CSS v4, Motion for React and Lucide icons.
 
 ## Run it
@@ -46,13 +46,16 @@ src/
     demo-provider.tsx       shared local state for the demos (music, timer, Shelf files, meeting)
     mac/macbook.tsx         reusable MacBook, wallpaper, menu bar, dock, desktop window
     topshelf/               notch building blocks: hero notch, widgets, Shelf, album art, file icons
-    playground/             feature tabs; demos beyond the first are lazy-loaded per tab
+    playground/             grouped feature tabs and lazy-loaded interactive demos
     sections/               nav, hero, concept, story, built-for-Mac, details, customiser, pricing, FAQ, CTA/footer
     ui/                     buttons, placeholders, scribbles, reveal, segmented control
 ```
 
 ## Notes
 
+- The home playground and [feature guide](https://gettopshelf.co/features) cover the public preview and
+  features in development builds. Cloud Save, Device Health and Send Securely use interactive simulations
+  with sample data. The download version and checksum come from `src/config/latest-build.json`.
 - Every demo runs locally in the browser with mock data. Nothing connects to macOS, music apps or calendars,
   and on-page labels such as "Joined (demo)" make that clear.
 - Motion respects the visitor's reduced-motion setting (`MotionConfig reducedMotion="user"` plus a CSS fallback

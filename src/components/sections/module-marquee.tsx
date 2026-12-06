@@ -9,7 +9,8 @@ export function ModuleMarquee() {
   const list = FEATURES.filter((f) => siteConfig.flags.aiWorkspace || !f.experimental);
   const open = (id: string) => {
     window.dispatchEvent(new CustomEvent("topshelf:feature", { detail: id }));
-    document.getElementById("features")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("features")?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
   };
   const row = (hidden: boolean) =>
     list.map((f) => {

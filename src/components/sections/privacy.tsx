@@ -2,10 +2,10 @@ import { Ban, HardDrive, Lock, MailCheck, ToggleLeft } from "lucide-react";
 import { Reveal, SectionHeading } from "@/components/ui/motion-primitives";
 
 const PROMISES = [
-  { Icon: Ban, title: "No accounts, no tracking", body: "No accounts, analytics, telemetry or crash reporting. Permissions are asked for only when you turn on a feature that needs them." },
-  { Icon: Lock, title: "Only three kinds of network request", body: "Album artwork, Assistant requests you start (including clipboard AI actions you pick), and live scores if you turn them on, for only the competitions you follow." },
+  { Icon: Ban, title: "Use TopShelf without signing up", body: "TopShelf uses no analytics, telemetry or crash reporting. Account connections and permissions are requested when you set up a feature that needs them." },
+  { Icon: Lock, title: "Connections you choose", body: "Live Scores fetches your chosen competitions, Assistant sends requests you approve, and Send Securely uploads encrypted shares. Cloud Save in development builds connects to the drive you choose." },
   { Icon: ToggleLeft, title: "Off until you choose", body: "Inbox, Live Scores, Clipboard and Assistant stay off until you turn them on. Break reminders and watched folders are off until you set them up." },
-  { Icon: HardDrive, title: "Stays on your Mac", body: "Clipboard history, shelf files, notes, break stats and wellness history stay on the Mac. API keys live in the macOS Keychain." },
+  { Icon: HardDrive, title: "Saved on your Mac by default", body: "Clipboard history, shelf copies, notes, break stats and wellness history are stored locally. Connected Cloud Save uploads the copies you choose, and the macOS Keychain stores sign-in tokens and API keys." },
   { Icon: MailCheck, title: "Reads only what's needed", body: "From Mail, only unread counts are read, never messages, senders or subjects. TopShelf never opens Mail; it checks about once a minute while Mail is running. Calendar is read-only." },
 ];
 
@@ -16,7 +16,7 @@ export function Privacy() {
         <Reveal className="flex flex-col gap-[18px]">
           <p className="m-0 text-[13px] uppercase tracking-[.08em] text-white/55">Private by design</p>
           <h2 id="privacy-title" className="m-0 text-balance font-display text-[clamp(34px,4.8vw,64px)] font-medium leading-[1.03] tracking-[-.04em]">
-            No accounts. <b className="font-bold">No tracking.</b>
+            Your Mac. <b className="font-bold">Your data.</b>
           </h2>
           <p className="m-0 max-w-[420px] text-[17px] text-white/65">TopShelf is native Swift with no third-party code, and almost everything it does happens on your Mac.</p>
         </Reveal>

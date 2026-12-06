@@ -8,7 +8,7 @@ import { FEATURE_META, extraPageMeta } from "@/lib/feature-meta";
 
 export const metadata: Metadata = {
   title: "Features: everything TopShelf puts at the top of your Mac",
-  description: "Music, File Shelf, Calendar, timers, notes, break reminders, Celebration alerts, clipboard history, live scores and more, in one calm bar at the top of your Mac. Plus Send Securely, end-to-end encrypted sharing through OnePeek, and Sense, the opt-in wellness companion.",
+  description: "Explore TopShelf's File Shelf, Calculator, break reminders, encrypted sharing and more. Try animated demos of Cloud Save, Device Health and other Mac features.",
   alternates: { canonical: "/features" },
 };
 
@@ -24,7 +24,7 @@ export default function FeaturesPage() {
           itemListElement: pages.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.label, url: `${siteConfig.url}/features/${p.slug}` })),
         }}
       />
-      <PageHead kicker={`${pages.length} features · one quiet bar`} title={<>Everything you need. <b>Right where you need it.</b></>} lead="Every feature below is in the 1.1 preview you can download today. Open any of them to read more and try a working demo.">
+      <PageHead kicker="Feature guide" title={<>Everything you need. <b>Right where you need it.</b></>} lead="Explore the 1.1 preview and features in development. Open a feature for its details and an interactive demo.">
         <div>
           <DownloadButton />
         </div>
@@ -47,10 +47,10 @@ export default function FeaturesPage() {
                 <span className="text-[12.5px] uppercase tracking-[.08em] text-muted">{p.kicker}</span>
                 <h2 className="m-0 font-display text-[22px] font-semibold leading-tight tracking-[-.025em]">{p.label}</h2>
                 <p className="m-0 text-[15px] text-muted">{p.seo}.</p>
-                {p.upcoming && (
+                {(p.upcoming || p.development) && (
                   <span className="mt-auto inline-flex min-h-7 items-center gap-1.5 self-start rounded-2xl bg-peach px-3 py-1 text-[13px] text-[#8A3D12]">
                     <Clock className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
-                    Coming in the next update, not in today&apos;s build
+                    {p.development ? "Development build" : "Coming in the next update"}
                   </span>
                 )}
               </a>
