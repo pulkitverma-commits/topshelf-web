@@ -218,7 +218,7 @@ export const MAC_HIGHLIGHTS = [
   { title: "Never steals focus", body: "Hover to expand after 0.18 s; the app you're in stays active." },
   { title: "Springs, not slides", body: "Physical motion that respects Reduce Motion." },
   { title: "Hides in full screen", body: "Full-screen apps get the whole display." },
-  { title: "A 3.8 MB download", body: "A universal binary for Apple silicon and Intel." },
+  { title: `A ${siteConfig.release.size} download`, body: "A universal binary for Apple silicon and Intel." },
   { title: "macOS 14 Sonoma or later", body: "Liquid Glass on macOS 26 and later." },
 ];
 

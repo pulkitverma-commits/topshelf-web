@@ -99,8 +99,8 @@ export function Pricing() {
               Free
               <small className="font-sans text-base font-normal tracking-normal opacity-70">for {offers.trial.length}</small>
             </div>
-            <p className="m-0 opacity-75">Every feature on your own Mac, from the first minute. No card, no sign-up.</p>
-            <Features items={["Music, Shelf, Calendar, Timers and Breaks", "All 14 modules and Celebration alerts", "Every theme, accent and size setting"]} />
+            <p className="m-0 opacity-75">Try every feature in the public preview from the first minute. No card, no sign-up.</p>
+            <Features items={["Music, Shelf, Calendar, Timers and Breaks", "Calculator and Celebration alerts", "Every theme, accent and size setting"]} />
             <Magnetic className="mt-auto" strength={0.18}>
               <DownloadButton variant="ghost" className="w-full">
                 <Download className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
