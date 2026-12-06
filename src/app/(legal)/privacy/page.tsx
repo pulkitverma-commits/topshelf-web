@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   const mail = `mailto:${siteConfig.email}`;
   return (
     <Subpage crumbs={[{ name: "Privacy", path: "/privacy" }]}>
-      <PageHead kicker="Last updated 6 December 2026" title={<>Privacy <b>policy.</b></>} lead={`${siteConfig.company} makes TopShelf. This policy explains what the TopShelf app for Mac and this website do with data. Most app data stays on your Mac.`} />
+      <PageHead kicker="Last updated 7 December 2026" title={<>Privacy <b>policy.</b></>} lead={`${siteConfig.company} makes TopShelf. This policy explains what the TopShelf app for Mac and this website do with data. Most app data stays on your Mac.`} />
       <Prose>
         <h2>The short version</h2>
         <ul>
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           <li><strong>Live scores</strong>, only if you turn Live Scores on, and only for the competitions you follow.</li>
           <li><strong>Send Securely</strong> sends content you choose to OnePeek after encrypting it on your Mac.</li>
           <li><strong>iCloud sync</strong> can sync settings and quick notes through your Apple Account on builds signed for iCloud.</li>
-          <li><strong>Cloud Save, in development builds:</strong> after you connect a drive, files you send with the Cloud Save shortcut upload to the TopShelf folder in your Google Drive or OneDrive account.</li>
+          <li><strong>Cloud Save</strong> uploads the files you choose to the TopShelf folder in your connected Google Drive account.</li>
           <li><strong>Device Health sync, in development builds:</strong> when you link a supported account and turn on sync, selected device readings and settings are sent to that account.</li>
         </ol>
 

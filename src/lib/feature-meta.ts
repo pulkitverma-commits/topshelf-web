@@ -5,7 +5,7 @@ import type { FeatureId } from "./demo-data";
 export const FEATURE_META: Record<FeatureId, { Icon: LucideIcon; bg: string; fg: string; slug: string; seo: string }> = {
   music: { Icon: Music, bg: "#FCE7EF", fg: "#C2336A", slug: "music", seo: "Now playing for Apple Music and Spotify at the top of your Mac" },
   shelf: { Icon: Inbox, bg: "#ECEBFF", fg: "#4357EE", slug: "file-shelf", seo: "A drag-and-drop file shelf at the top of your Mac" },
-  cloud: { Icon: CloudUpload, bg: "#E6E9FF", fg: "#4357EE", slug: "cloud-save", seo: "Save files to the TopShelf Shelf and Google Drive or OneDrive with one shortcut" },
+  cloud: { Icon: CloudUpload, bg: "#E6E9FF", fg: "#4357EE", slug: "cloud-save", seo: "Save files to the TopShelf Shelf and Google Drive with one shortcut" },
   send: { Icon: ShieldCheck, bg: "#E4F4F7", fg: "#0E6A7E", slug: "send-securely", seo: "Send files with end-to-end encryption and expiring links through OnePeek" },
   calendar: { Icon: CalendarDays, bg: "#FCE7D8", fg: "#B85A1E", slug: "calendar", seo: "A countdown to your next meeting with one-click join" },
   focus: { Icon: Timer, bg: "#E1F3EA", fg: "#1D7F5F", slug: "focus-timer", seo: "Focus and Pomodoro timers for Mac" },

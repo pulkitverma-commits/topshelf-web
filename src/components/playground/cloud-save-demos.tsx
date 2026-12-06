@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   BatteryCharging,
@@ -15,7 +15,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { MenuBar, Wallpaper } from "@/components/mac/macbook";
-import { Segmented } from "@/components/ui/motion-primitives";
 import { Button } from "@/components/ui/primitives";
 import { cn, easeOut } from "@/lib/utils";
 
@@ -72,11 +71,8 @@ function DemoStatus({ children, warning = false }: { children: string; warning?:
 }
 
 export function CloudSaveDemo() {
-  const id = useId();
-  const [drive, setDrive] = useState<"google" | "microsoft">("google");
   const [full, setFull] = useState(false);
   const [phase, setPhase] = useState<"ready" | "uploading" | "saved" | "pending">("ready");
-  const name = drive === "google" ? "Google Drive" : "OneDrive";
 
   useEffect(() => {
     if (phase !== "uploading") return;
@@ -85,29 +81,19 @@ export function CloudSaveDemo() {
   }, [phase, full]);
 
   const status = {
-    ready: "Ready to save the sample file to Shelf and " + name + ".",
-    uploading: "Saved to Shelf. Uploading to " + name + "…",
-    saved: "Saved to Shelf and the TopShelf folder in " + name + ".",
-    pending: name + " is full. The file is on your Shelf and waiting to upload.",
+    ready: "Ready to save the sample file to Shelf and Google Drive.",
+    uploading: "Saved to Shelf. Uploading to Google Drive…",
+    saved: "Saved to Shelf and the TopShelf folder in Google Drive.",
+    pending: "Google Drive is full. The file is on your Shelf and waiting to upload.",
   }[phase];
 
   return (
     <DesktopDemo icon={CloudUpload} label="Cloud Save">
       <div className="grid gap-3">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="m-0 font-display text-lg font-semibold">Save to Cloud</h4>
+          <h4 className="m-0 font-display text-lg font-semibold">Save to Google Drive</h4>
           <kbd className="rounded-lg border border-line bg-white px-2 py-1 text-sm text-muted" aria-label="Control Option Command S">⌃⌥⌘S</kbd>
         </div>
-        <Segmented
-          id={id}
-          label="Cloud drive"
-          value={drive}
-          options={[{ value: "google", label: "Google Drive" }, { value: "microsoft", label: "OneDrive" }]}
-          onChange={(value) => {
-            setDrive(value);
-            setPhase("ready");
-          }}
-        />
         <SampleFile />
         <DemoStatus warning={phase === "pending"}>{status}</DemoStatus>
         <div className="flex flex-wrap items-center gap-2">

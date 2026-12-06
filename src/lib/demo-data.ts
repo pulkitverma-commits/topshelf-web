@@ -91,9 +91,8 @@ export const FEATURES: Feature[] = [
     label: "Cloud Save",
     kicker: "Cloud Save",
     title: "One shortcut. A copy in two places.",
-    body: "Send a Finder selection, a copied file or a file you’re dragging to your local Shelf and the TopShelf folder in Google Drive or OneDrive. Uploads run in the background, and files stay on the Shelf while a retry is pending.",
+    body: "Send a Finder selection, a copied file or a file you’re dragging to your local Shelf and the TopShelf folder in Google Drive. TopShelf resumes interrupted uploads when you reconnect and keeps a copy on your Shelf.",
     stage: "bg-[#E6E9FF]",
-    development: true,
   },
   {
     id: "send",
@@ -308,7 +307,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "When is 1.1 out?",
-    a: "The current 1.1 preview includes the redesigned calculator, Sense, Send Securely, Breaks and Celebration alerts. Cloud Save and Device Health are in development builds, and you can try simulations of both on this site.",
+    a: "The current preview includes the redesigned calculator, Sense, Send Securely, Breaks, Celebration alerts and Cloud Save for Google Drive. You can try Cloud Save and Device Health in the interactive demos on this site.",
   },
   {
     q: "Does Sense record me?",

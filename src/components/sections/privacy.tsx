@@ -3,7 +3,7 @@ import { Reveal, SectionHeading } from "@/components/ui/motion-primitives";
 
 const PROMISES = [
   { Icon: Ban, title: "Use TopShelf without signing up", body: "TopShelf uses no analytics, telemetry or crash reporting. Account connections and permissions are requested when you set up a feature that needs them." },
-  { Icon: Lock, title: "Connections you choose", body: "Live Scores fetches your chosen competitions, Assistant sends requests you approve, and Send Securely uploads encrypted shares. Cloud Save in development builds connects to the drive you choose." },
+  { Icon: Lock, title: "Connections you choose", body: "Live Scores fetches your chosen competitions, Assistant sends requests you approve, and Send Securely uploads encrypted shares. Cloud Save connects to Google Drive when you sign in." },
   { Icon: ToggleLeft, title: "Off until you choose", body: "Inbox, Live Scores, Clipboard and Assistant stay off until you turn them on. Break reminders and watched folders are off until you set them up." },
   { Icon: HardDrive, title: "Saved on your Mac by default", body: "Clipboard history, shelf copies, notes, break stats and wellness history are stored locally. Connected Cloud Save uploads the copies you choose, and the macOS Keychain stores sign-in tokens and API keys." },
   { Icon: MailCheck, title: "Reads only what's needed", body: "From Mail, only unread counts are read, never messages, senders or subjects. TopShelf never opens Mail; it checks about once a minute while Mail is running. Calendar is read-only." },

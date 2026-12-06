@@ -181,9 +181,9 @@ const MODULE_POINTS: Partial<Record<FeatureId, { h: string; p: string }[]>> = {
   clipboard: CLIPBOARD_PAGE.points,
   wellness: WELLNESS_PAGE.points,
   cloud: [
-    { h: "Pick a drive", p: "Connect a Google Drive or OneDrive account in Settings › Cloud Save. TopShelf creates a TopShelf folder in the connected drive and stores sign-in tokens in the macOS Keychain." },
+    { h: "Connect Google Drive", p: "Sign in from Settings › Cloud Save. TopShelf creates a TopShelf folder in Google Drive and stores sign-in tokens in the macOS Keychain." },
     { h: "Save in two places", p: "Press ⌃⌥⌘S with a file selected in Finder, copied to the clipboard or being dragged. Change the shortcut in Settings." },
-    { h: "Recover from upload failures", p: "A pending badge stays on the Shelf copy. Retry, manage full storage, or keep the file on the Shelf only." },
+    { h: "Resume interrupted uploads", p: "A pending badge stays on the Shelf copy while TopShelf waits to resume. You can retry, manage full storage, or keep the file on the Shelf only." },
     { h: "See the upload status", p: "Cloud Save settings show your connected account, available storage information and sync status." },
   ],
   health: [

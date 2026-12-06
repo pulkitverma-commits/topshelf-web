@@ -1,15 +1,13 @@
 {
   "version": "1.2.1 preview",
-  "build": "5ef8a6e",
-  "bundleBuild": 207,
-  "file": "/downloads/TopShelf-1.2.1-preview-5ef8a6e.dmg",
-  "size": "9.7 MB",
-  "sha256": "8201fdb5713bc0746ef14216383ab5bcd3cba110c62eb8988e650833a56612f6",
+  "build": "81550ea",
+  "bundleBuild": 208,
+  "file": "/downloads/TopShelf-1.2.1-preview-81550ea.dmg",
+  "size": "9.6 MB",
+  "sha256": "23b17b6897a8acd58da286ae3964e2eaadf16b9e1167d89159b63c92bf6085ec",
   "date": "2026-12-07",
   "changes": [
-    "Connect Google Drive for desktop from Cloud Save settings.",
-    "Cloud Save leaves Command-W available to close windows.",
-    "Sign in to Chat Securely with Google, Microsoft, email or a passkey.",
-    "Hold or unhold the island with the pin next to Settings."
+    "Connect your Google account and save straight to Google Drive.",
+    "Resume interrupted uploads when you reconnect."
   ]
 }
