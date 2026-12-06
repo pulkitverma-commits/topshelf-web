@@ -1,11 +1,11 @@
 {
   "version": "1.2.1 preview",
-  "build": "62b8cb1",
-  "file": "/downloads/TopShelf-1.2.1-preview-62b8cb1.dmg",
-  "size": "9.5 MB",
-  "sha256": "e50a4d2f065219717988371d90b2f828ca3acb6a715a39cf128f4a21901ce32c",
+  "build": "a51478a",
+  "file": "/downloads/TopShelf-1.2.1-preview-a51478a.dmg",
+  "size": "9.6 MB",
+  "sha256": "87d1134784e2a5852a978b49a6c5b4b6422b69c4725ddcfa6d918de1b90d4e08",
   "date": "2026-12-06",
   "changes": [
-    "Redesigned the in-app icons for the launcher, Settings, quick actions, controls and wellness reminders."
+    "Calculator keyboard input, matching bottom corners, a Standard button, hover labels, and custom solid and gradient themes."
   ]
 }
