@@ -228,7 +228,7 @@ export const RELEASES: Release[] = [
       { h: "Stays open while you use it", p: "If the pointer slips out after you've clicked, scrolled or dragged, TopShelf waits (3 seconds by default, adjustable from 0 to 10) before closing." },
       { h: "Install and start at login", p: "Opened from a download or the disk image, TopShelf offers to move itself into Applications, and it starts at login by default." },
       { h: "Clipboard upgrades", p: "Favourites and filters, rich text with copy as plain text, verification codes deleted after two minutes, ↑↓ ↩ and drag out, and AI actions on text with the opt-in Assistant." },
-      { h: "Inbox: unread counts only", p: "Inbox reads only Mail's unread count for each account, about once a minute, so Mail never freezes on a big mailbox." },
+      { h: "Inbox: recent mail", p: "Inbox shows unread counts and can read the sender, subject and time of recent messages from Mail's local index." },
       { h: "Breaks", p: "Gentle heads-up, floating countdown, full-screen pause on every display, Smart Pause, office hours, Casual/Balanced/Hardcore, daily stats, a Screen Score, a menu-bar timer and shortcuts." },
       { h: "Send Securely, secured by OnePeek", p: "Share files, text, screenshots and clipboard content end-to-end encrypted, with expiry, view limits, an optional passphrase, My Shares and revoke. From the notch, Quick Actions, the shelf menu or ⌃⌥S." },
       { h: "Shelf: a right-click menu for every file", p: "Open With, Show in Finder, Quick Look, share through AirDrop, Mail, Messages and Notes, Copy to and Move to, Rename, Create ZIP Archive, Copy Path, Add From Clipboard, and Protect Using Password for PDFs." },

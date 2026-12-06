@@ -336,7 +336,7 @@ export function NewIn11() {
           Alerts worth <b>celebrating.</b>
         </SectionHeading>
         <Reveal>
-          <p className="m-0 mt-5 max-w-[640px] text-pretty text-[17px] text-muted">All of this is in the TopShelf 1.1 preview, ready to download at the bottom of the page.</p>
+          <p className="m-0 mt-5 max-w-[640px] text-pretty text-[17px] text-muted">These features are available in the current Mac preview. Download it below.</p>
         </Reveal>
         <div id="celebration-stage" className="mt-12">
           <Celebration />

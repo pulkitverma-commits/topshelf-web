@@ -1,11 +1,11 @@
 {
-  "version": "1.1 preview",
-  "build": "f344c09",
-  "file": "/downloads/TopShelf-1.1-preview-f344c09.dmg",
-  "size": "7.8 MB",
-  "sha256": "de64ba94a3628d415c7559df0cd43cadda22d0e3669512c7c522567be28e7bce",
+  "version": "1.2.1 preview",
+  "build": "62b8cb1",
+  "file": "/downloads/TopShelf-1.2.1-preview-62b8cb1.dmg",
+  "size": "9.5 MB",
+  "sha256": "e50a4d2f065219717988371d90b2f828ca3acb6a715a39cf128f4a21901ce32c",
   "date": "2026-12-06",
   "changes": [
-    "Updated the calculator with a yellow layout, larger digits, business presets, and sound effects."
+    "Redesigned the in-app icons for the launcher, Settings, quick actions, controls and wellness reminders."
   ]
 }

@@ -99,8 +99,8 @@ export default function DownloadPage() {
             <p className="m-0 mt-2 break-all font-mono text-[12px] text-muted">SHA-256 {siteConfig.release.stableSha256}</p>
           </div>
           <a href="/changelog" className="rounded-[26px] bg-lavender p-6 text-[15px] transition-transform duration-300 ease-spring hover:-translate-y-1">
-            <b className="block font-display text-xl font-semibold">What&apos;s new in 1.1 →</b>
-            <span className="text-muted">Celebration alerts, ⌘-drag to the Shelf, clipboard upgrades and more.</span>
+            <b className="block font-display text-xl font-semibold">What&apos;s new in TopShelf →</b>
+            <span className="text-muted">See the latest changes to the Mac preview.</span>
           </a>
         </aside>
       </div>
