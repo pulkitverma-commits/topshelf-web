@@ -1,12 +1,13 @@
 {
   "version": "1.2.1 preview",
-  "build": "362e7e9",
-  "bundleBuild": 204,
-  "file": "/downloads/TopShelf-1.2.1-preview-362e7e9.dmg",
-  "size": "9.6 MB",
-  "sha256": "95b3dc3ab37aac4b515b97f49a9834e1b00b0f9ed934c0d1f6597aa638fac428",
+  "build": "491d3e9",
+  "bundleBuild": 205,
+  "file": "/downloads/TopShelf-1.2.1-preview-491d3e9.dmg",
+  "size": "9.7 MB",
+  "sha256": "fb68c2fc6fb9f57134dcfd0423a5ab70c803d9894db647fecbbcf7db8e36dd2c",
   "date": "2026-12-06",
   "changes": [
-    "Check for and download a verified installer from inside TopShelf."
+    "Check for and download a verified installer from inside TopShelf.",
+    "Chat Securely preview with OnePeek accounts and invitations."
   ]
 }
