@@ -1,11 +1,12 @@
 {
   "version": "1.2.1 preview",
-  "build": "a51478a",
-  "file": "/downloads/TopShelf-1.2.1-preview-a51478a.dmg",
+  "build": "362e7e9",
+  "bundleBuild": 204,
+  "file": "/downloads/TopShelf-1.2.1-preview-362e7e9.dmg",
   "size": "9.6 MB",
-  "sha256": "87d1134784e2a5852a978b49a6c5b4b6422b69c4725ddcfa6d918de1b90d4e08",
+  "sha256": "95b3dc3ab37aac4b515b97f49a9834e1b00b0f9ed934c0d1f6597aa638fac428",
   "date": "2026-12-06",
   "changes": [
-    "Calculator keyboard input, matching bottom corners, a Standard button, hover labels, and custom solid and gradient themes."
+    "Check for and download a verified installer from inside TopShelf."
   ]
 }
