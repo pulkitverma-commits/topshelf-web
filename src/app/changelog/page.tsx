@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Clock } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { windowsRelease } from "@/config/windows-release";
 import { PageHead, Subpage } from "@/components/site/subpage";
 import { DownloadButton } from "@/components/delight/download";
 import { DEVELOPMENT_NOTES, RELEASES } from "@/lib/pages";
 
 export const metadata: Metadata = {
-  title: { absolute: "What's new in TopShelf for Mac: release notes" },
-  description: "Release notes for TopShelf for Mac: Celebration alerts, opening on the Shelf with ⌘-drag, staying open while you use it, install and login, clipboard upgrades and Breaks in the 1.1 preview, plus what is coming next.",
+  title: { absolute: "What’s new in TopShelf for Mac and Windows" },
+  description: "Release notes for the TopShelf Mac app and Windows preview, including the File Shelf, Breaks and Sense.",
   alternates: { canonical: "/changelog" },
 };
 
@@ -15,6 +16,17 @@ export default function ChangelogPage() {
   return (
     <Subpage crumbs={[{ name: "What's new", path: "/changelog" }]}>
       <PageHead kicker="Release notes" title={<>What&apos;s new in <b>TopShelf.</b></>} lead="Every release, newest first." />
+      <section aria-labelledby="windows-release-title" className="mb-8 rounded-[26px] bg-lavender p-5 sm:p-7">
+        <h2 id="windows-release-title" className="m-0 font-display text-2xl font-semibold">
+          Windows preview {windowsRelease.version}
+        </h2>
+        <p className="mb-3 mt-2 max-w-[50rem] text-[15.5px] text-muted">
+          The TopShelf island is available for Windows 10 and 11, with the File Shelf, timers, breaks, classic Outlook Inbox and Sense check-ins.
+        </p>
+        <a href={windowsRelease.downloadPage} className="font-semibold text-accent-deep underline underline-offset-4">
+          Download the Windows preview
+        </a>
+      </section>
       <section aria-labelledby="in-development" className="mb-8 rounded-[26px] bg-peach p-5 sm:p-7">
         <h2 id="in-development" className="m-0 font-display text-2xl font-semibold">In development builds</h2>
         <ul className="m-0 mt-3 grid list-none gap-3 p-0 sm:grid-cols-2">

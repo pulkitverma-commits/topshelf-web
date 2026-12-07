@@ -4,6 +4,7 @@ import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import { AnimatePresence, motion, useReducedMotion, useSpring } from "motion/react";
 import { Download, Sparkles } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { windowsRelease } from "@/config/windows-release";
 import { useDemo } from "@/components/demo-provider";
 import { DesktopWindow, Dock, MacBook, MenuBar } from "@/components/mac/macbook";
 import { HeroBar, useBarController } from "@/components/topshelf/hero-bar";
@@ -118,9 +119,14 @@ export function Hero() {
             See how it works
           </ButtonLink>
         </motion.div>
-        <p className="m-0 text-sm text-muted">
-          Free for {siteConfig.offers.trial.length}, then {siteConfig.offers.lifetime.price} once · macOS {siteConfig.requirements.minMacOS} or later · {siteConfig.release.size}
-        </p>
+        <div className="flex flex-col items-center gap-2 text-sm">
+          <p className="m-0 text-muted">
+            Free for {siteConfig.offers.trial.length}, then {siteConfig.offers.lifetime.price} once · macOS {siteConfig.requirements.minMacOS} or later · {siteConfig.release.size}
+          </p>
+          <a href={windowsRelease.downloadPage} className="font-semibold text-accent-deep underline underline-offset-4">
+            Get TopShelf for Windows
+          </a>
+        </div>
       </div>
 
       <motion.div

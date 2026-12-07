@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { Download, Menu, X } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { windowsRelease } from "@/config/windows-release";
 import { Logo } from "@/components/ui/primitives";
 import { DownloadButton } from "@/components/delight/download";
 import { cn, easeOut } from "@/lib/utils";
@@ -11,6 +11,7 @@ import { cn, easeOut } from "@/lib/utils";
 const LINKS = [
   { href: "/#tour", label: "Tour" },
   { href: "/#features", label: "Features" },
+  { href: windowsRelease.downloadPage, label: "Windows" },
   { href: "/#breaks", label: "Breaks" },
   { href: "/#new", label: "New in 1.1" },
   { href: "/#privacy", label: "Privacy" },
@@ -40,7 +41,7 @@ export function Nav() {
         <a href="/" aria-label="TopShelf home" className="text-ink">
           <Logo />
         </a>
-        <nav aria-label="Primary" className="hidden gap-6 text-[15px] text-[#3a3a3a] min-[1000px]:flex">
+        <nav aria-label="Primary" className="hidden gap-4 xl:gap-6 text-[15px] text-[#3a3a3a] min-[1000px]:flex">
           {LINKS.map((l) => (
             <a
               key={l.href}

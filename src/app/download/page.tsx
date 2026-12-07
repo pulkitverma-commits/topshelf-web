@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { windowsRelease } from "@/config/windows-release";
 import { JsonLd, PageHead, Subpage } from "@/components/site/subpage";
 import { DownloadButton } from "@/components/delight/download";
+import { WindowsDownload } from "@/components/site/windows-download";
 
 export const metadata: Metadata = {
-  title: { absolute: `Download TopShelf for Mac: free for ${siteConfig.offers.trial.length}` },
-  description: `Download TopShelf ${siteConfig.release.version} for macOS ${siteConfig.requirements.minMacOS} or later. A ${siteConfig.release.size} universal disk image for Apple silicon and Intel. Free for ${siteConfig.offers.trial.length}, then ${siteConfig.offers.lifetime.price} once.`,
+  title: { absolute: "Download TopShelf for Mac and Windows" },
+  description: `Download TopShelf for macOS ${siteConfig.requirements.minMacOS} or later, or get the TopShelf preview for Windows 10 and 11 with x64 and ARM64 installers.`,
   alternates: { canonical: "/download" },
 };
 
@@ -32,26 +34,43 @@ export default function DownloadPage() {
         data={{
           "@context": "https://schema.org",
           "@type": "WebPage",
-          name: "Download TopShelf for Mac",
+          name: "Download TopShelf for Mac and Windows",
           url: `${siteConfig.url}/download`,
           isPartOf: { "@id": `${siteConfig.url}/#site` },
-          mainEntity: { "@id": `${siteConfig.url}/#app` },
+          mainEntity: [{ "@id": `${siteConfig.url}/#app` }, { "@id": `${siteConfig.url}/download#windows-app` }],
         }}
       />
-      <PageHead kicker={`TopShelf ${siteConfig.release.version}`} title={<>Download TopShelf <b>for Mac.</b></>} lead={`A ${siteConfig.release.size} universal download for Apple silicon and Intel. Free for ${siteConfig.offers.trial.length}, no card and no sign-up.`}>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "@id": `${siteConfig.url}/download#windows-app`,
+          name: "TopShelf for Windows",
+          applicationCategory: "UtilitiesApplication",
+          operatingSystem: windowsRelease.requirements,
+          softwareVersion: windowsRelease.version,
+          downloadUrl: windowsRelease.installers[0].url,
+          url: `${siteConfig.url}${windowsRelease.downloadPage}`,
+          offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+        }}
+      />
+      <PageHead kicker="Desktop apps" title={<>Download <b>TopShelf.</b></>} lead={`Get the Mac app or try the Windows preview.`}>
         <div className="flex flex-wrap items-center gap-3">
           <DownloadButton size="lg">
             <Download className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
-            Download TopShelf {siteConfig.release.version}
+            Download for Mac
           </DownloadButton>
-          <span className="text-sm text-muted">{siteConfig.requirements.systemRequirementsLabel}</span>
+          <span className="text-sm text-muted">{siteConfig.requirements.systemRequirementsLabel} · {siteConfig.release.size}</span>
+          <a href="#windows" className="text-sm font-semibold text-accent-deep underline underline-offset-4">Windows installers ↓</a>
         </div>
       </PageHead>
+
+      <WindowsDownload />
 
       <div className="grid gap-10 pb-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <section id="install" aria-labelledby="install-title" className="scroll-mt-24">
           <h2 id="install-title" className="m-0 font-display text-[32px] font-semibold tracking-[-.03em]">
-            Install in four steps
+            Install on Mac
           </h2>
           <ol className="m-0 mt-6 flex list-none flex-col gap-3 p-0">
             {STEPS.map((s, i) => (
@@ -77,7 +96,7 @@ export default function DownloadPage() {
         <aside aria-labelledby="details-title" className="flex flex-col gap-4">
           <div className="rounded-[26px] bg-white p-6 shadow-[inset_0_0_0_1px_var(--color-line)]">
             <h2 id="details-title" className="m-0 font-display text-xl font-semibold">
-              Release details
+              Mac release details
             </h2>
             <dl className="m-0 mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-[14.5px]">
               {rows.map(([k, v]) => (

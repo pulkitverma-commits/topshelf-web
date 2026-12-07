@@ -3,6 +3,7 @@ import { DemoProvider } from "@/components/demo-provider";
 import { MotionProvider } from "@/components/ui/motion-primitives";
 import { Nav } from "@/components/sections/nav";
 import { Hero } from "@/components/sections/hero";
+import { WindowsPreview } from "@/components/sections/windows-preview";
 import { Concept } from "@/components/sections/concept";
 import { ModuleMarquee } from "@/components/sections/module-marquee";
 import { StickyDownload } from "@/components/delight/sticky-download";
@@ -40,6 +41,7 @@ export default function HomePage() {
         <Nav />
         <main id="main">
           <Hero />
+          <WindowsPreview />
           <ModuleMarquee />
           <Concept />
           <Tour />
