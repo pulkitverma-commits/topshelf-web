@@ -33,7 +33,7 @@ export function WindowsDownload() {
       </div>
       <p className="mb-0 mt-5 max-w-[49rem] text-sm leading-relaxed text-muted">
         After installing, open TopShelf from the system tray or press <b>Ctrl + Alt + Space</b>.
-        The preview installers are unsigned. Inbox opens selected messages in classic Outlook.
+        The preview installers are unsigned. New Cloud Save sign-ins are temporarily unavailable. Inbox opens selected messages in classic Outlook.
         See the <a className="underline underline-offset-4" href={windowsRelease.releasePage}>Windows release notes</a> for feature availability.
       </p>
     </section>

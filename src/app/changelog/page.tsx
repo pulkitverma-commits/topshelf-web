@@ -21,7 +21,7 @@ export default function ChangelogPage() {
           Windows preview {windowsRelease.version}
         </h2>
         <p className="mb-3 mt-2 max-w-[50rem] text-[15.5px] text-muted">
-          The island expands more smoothly and collapses when you move the pointer away. Use the pin to keep it open. This update also fixes File Shelf drops, adds Downloads controls, fits the calculator to the expanded island, and adds theme previews and a notification test.
+          The island opens and closes more smoothly, and a countdown shows when it will collapse after use. Themes now change the whole island, including its background and controls. Check for newer versions under Settings → Updates.
         </p>
         <a href={windowsRelease.downloadPage} className="font-semibold text-accent-deep underline underline-offset-4">
           Download the Windows preview
