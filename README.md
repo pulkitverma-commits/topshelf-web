@@ -65,13 +65,13 @@ src/
 - Fonts: Instrument Sans (display), Questrial (body), Caveat (hand-drawn notes), self-hosted via `next/font`.
 ## Windows Cloud Save
 
-The Windows app uses Auth0 Universal Login to sign in and My Account Connected Accounts to link a drive. `POST /api/cloud-save/token` verifies the signed Auth0 access token, then exchanges it server-side for a short-lived provider token. The app uploads files directly to the user's drive.
+The Windows app uses Auth0 Universal Login to sign in and My Account Connected Accounts to link a drive. `GET /api/cloud-save/token` supplies public sign-in settings once the server is configured. `POST /api/cloud-save/token` verifies the signed Auth0 access token, then exchanges it server-side for a short-lived provider token. The app uploads files directly to the user's drive.
 
 1. Create a first-party **Native** Auth0 app with Authorization Code and Refresh Token grants using PKCE. Add `co.gettopshelf.windows://cloud/login` and `co.gettopshelf.windows://cloud/connect` to Allowed Callback URLs. Enable an Auth0 login connection such as a database or social identity provider.
 2. Create an RS256 API for Cloud Save, for example with the identifier `https://gettopshelf.co/api/cloud-save`. Add the `cloud:save` permission, allow offline access and enable consent skipping for the first-party app. Configure the Native app's Multi-Resource Refresh Token policy for `cloud:save` on that API and `create:me:connected_accounts` and `read:me:connected_accounts` on the Auth0 My Account API (`https://<tenant-domain>/me/`). Enable My Account API access for the app and use the same tenant domain throughout.
 3. Set up dedicated Google and Microsoft Connected Accounts connections for Token Vault. Configure the provider registrations with `https://<tenant-domain>/login/callback`. For Google, register a **Web application** client, enable the Google Drive API, and allow `https://www.googleapis.com/auth/drive.file`. For Microsoft, use a web redirect and an OAuth connection that supports personal Microsoft accounts, using the `common` v2 endpoint if supporting both work and personal accounts. Grant delegated `User.Read` and `Files.ReadWrite` and request `offline_access`. Enable the provider connections for the Native app's Connected Accounts flow. Each TopShelf login supports one linked account per provider.
 4. Create an Auth0 **Custom API Client** associated with the Cloud Save API. Enable the Token Vault access-token-exchange grant. Configure client secret authentication and store the secret in the website's server environment.
-5. Set the same public values in the website server environment and in `yuzu-store` GitHub Actions variables. Deploy the website API and test sign-in and an upload to each provider with a Windows build before distributing the installer.
+5. Set the public values in the website server environment. Deploy the website API and test sign-in and an upload to each provider from a Windows build. Windows 1.2.4 and later fetch these public settings on demand.
 
 | Public setting | Value |
 | --- | --- |

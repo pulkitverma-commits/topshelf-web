@@ -14,13 +14,21 @@ const connections = {
   google: process.env.TOPSHELF_AUTH0_GOOGLE_CONNECTION,
   microsoft: process.env.TOPSHELF_AUTH0_MICROSOFT_CONNECTION,
 };
+const ready = Boolean(origin && audience?.trim() && nativeClient && /^[a-z0-9_-]{1,128}$/i.test(nativeClient) &&
+  clientId && clientSecret && Object.values(connections).every((name) => name && /^[\w-]{1,128}$/.test(name)) &&
+  connections.google !== connections.microsoft);
 
 function json(value: object, status: number) {
   return Response.json(value, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+export async function GET() {
+  if (!ready) return json({ error: "unavailable" }, 503);
+  return json({ domain, clientId: nativeClient, audience, ...connections }, 200);
+}
+
 export async function POST(request: Request) {
-  if (!origin || !keys || !audience || !nativeClient || !clientId || !clientSecret) {
+  if (!ready || !origin || !keys || !audience) {
     return json({ error: "unavailable" }, 503);
   }
 
@@ -33,7 +41,7 @@ export async function POST(request: Request) {
       issuer: origin + "/", audience, algorithms: ["RS256"], requiredClaims: ["exp", "sub"],
     });
     const scopes = typeof payload.scope === "string" ? payload.scope.split(" ") : [];
-    if (payload.azp !== nativeClient || !scopes.includes("cloud:save")) return json({ error: "access_denied" }, 403);
+    if ((payload.azp ?? payload.client_id) !== nativeClient || !scopes.includes("cloud:save")) return json({ error: "access_denied" }, 403);
   } catch {
     return json({ error: "sign_in_required" }, 401);
   }
