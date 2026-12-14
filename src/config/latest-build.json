@@ -1,12 +1,13 @@
 {
   "version": "1.2.1 preview",
-  "build": "35f1b46",
-  "bundleBuild": 211,
-  "file": "/downloads/TopShelf-1.2.1-preview-35f1b46.dmg",
+  "build": "27d8659",
+  "bundleBuild": 212,
+  "file": "/downloads/TopShelf-1.2.1-preview-27d8659.dmg",
   "size": "9.7 MB",
-  "sha256": "ea25ed0d33536c71ec9e593a2c42f9335f42508d40bec96e8a35d688d6fed7a7",
+  "sha256": "b1acfdbace7ed4e346f664de0664b2f4eadfba906445ee34241523a30fdb09fc",
   "date": "2026-12-14",
   "changes": [
+    "Drag File Shelf items as native file URLs for WhatsApp and other Mac apps.",
     "Search the File Shelf by filename and see matches as you type.",
     "Drag matching files together when a search is active.",
     "Undo an accidental Calculator keystroke with the Undo button or Command-Z.",
