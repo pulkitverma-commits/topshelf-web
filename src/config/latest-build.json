@@ -1,13 +1,15 @@
 {
   "version": "1.2.1 preview",
-  "build": "81550ea",
-  "bundleBuild": 208,
-  "file": "/downloads/TopShelf-1.2.1-preview-81550ea.dmg",
-  "size": "9.6 MB",
-  "sha256": "23b17b6897a8acd58da286ae3964e2eaadf16b9e1167d89159b63c92bf6085ec",
-  "date": "2026-12-07",
+  "build": "35f1b46",
+  "bundleBuild": 211,
+  "file": "/downloads/TopShelf-1.2.1-preview-35f1b46.dmg",
+  "size": "9.7 MB",
+  "sha256": "ea25ed0d33536c71ec9e593a2c42f9335f42508d40bec96e8a35d688d6fed7a7",
+  "date": "2026-12-14",
   "changes": [
-    "Connect your Google account and save straight to Google Drive.",
-    "Resume interrupted uploads when you reconnect."
+    "Search the File Shelf by filename and see matches as you type.",
+    "Drag matching files together when a search is active.",
+    "Undo an accidental Calculator keystroke with the Undo button or Command-Z.",
+    "Calculator history keeps up to 1,000 entries across restarts and shows full expressions."
   ]
 }
