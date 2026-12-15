@@ -112,7 +112,7 @@ export function WellnessDemo() {
         animate={{ width: cur ? width : 220, height: cur ? 138 : 34, borderBottomLeftRadius: cur ? 28 : 16, borderBottomRightRadius: cur ? 28 : 16 }}
         transition={spring}
         key={alert.flash?.id ?? "bar"}
-        className={cn(bar, "top-0 shadow-[0_30px_60px_-24px_rgba(0,0,0,.6)]", cur && "animate-[alarm-pulse_1.3s_ease-in-out_infinite]", alert.flash && (alert.flash.beats > 1 ? "flood2" : "flood1"))}
+        className={cn(bar, "top-0 shadow-[0_30px_60px_-24px_rgba(0,0,0,.6)]", alert.flash && (alert.flash.beats > 1 ? "flood2" : "flood1"))}
         style={{ "--fx-c": alert.flash?.c } as React.CSSProperties}
       >
         <span className="fx-layer" />
@@ -147,7 +147,7 @@ export function WellnessDemo() {
         <Stinger spec={cur ? alert.spec : null} run={cur ? alert.run : 0} width={width} rowTop={56} />
       </motion.div>
       <p className="absolute inset-x-0 top-[160px] m-0 min-h-5 px-5 text-center text-sm text-muted" aria-live="polite">
-        {note || (cur ? "TopShelf blinks until you choose Done or Snooze." : "Pick a reminder to see it arrive.")}
+        {note || (cur ? "Mark the reminder done or snooze it." : "Pick a reminder to see it arrive.")}
       </p>
       <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-4 px-3">
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6" role="group" aria-label="Preview a wellness reminder">

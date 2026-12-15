@@ -139,7 +139,7 @@ export const FEATURES: Feature[] = [
     label: "Wellness",
     kicker: "Wellness reminders",
     title: "Gentle nudges, beautifully animated.",
-    body: "Posture, drink water with an 8-glass tracker, eye rest (20-20-20), blink, stretch, stand up, breathe, medicine and your own reminders, with intervals, active hours and weekdays only. Each has a glossy 3D icon that comes alive, and TopShelf blinks until you tap Done or Snooze.",
+    body: "Set active hours and intervals for posture, water, eye rest, blinking, stretching, standing, breathing, medicine and custom reminders. Each has an animated line icon and appears briefly in the island.",
     stage: "bg-[#FDEFF4]",
   },
   {

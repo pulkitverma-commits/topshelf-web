@@ -150,7 +150,7 @@ export const WELLNESS_PAGE = {
   kicker: "Wellness reminders",
   title: "Small nudges, all day.",
   seo: "Posture, water, eye-rest, stretch, stand, breathe, medicine and blink reminders for Mac, plus your own",
-  body: "Nine reminders: posture, drink water with an 8-glass tracker, eye rest (20-20-20), blink, stretch, stand up, breathe, medicine and your own custom reminder. Each has an interval, active hours and a weekdays-only switch, and TopShelf blinks until you tap Done or Snooze.",
+  body: "Set reminders for posture, water, eye rest, blinking, stretching, standing, breathing, medicine or a custom task. Each reminder appears briefly and stays in Wellness until you mark it done, snooze it or it expires.",
   points: [
     { h: "Posture", p: "Sit tall. A reminder to reset your back and shoulders." },
     { h: "Water", p: "Drink water, with an 8-glass tracker that logs each glass for the day." },
@@ -161,8 +161,6 @@ export const WELLNESS_PAGE = {
     { h: "Medicine", p: "A reminder at the times you set." },
     { h: "Your own", p: "A custom reminder with its own text and interval." },
   ],
-  /** Shipped later than the 1.1 preview build. */
-  next: "A new line-icon design for all nine reminders, replacing the glossy 3D icons.",
 };
 
 export const DEVELOPMENT_FEATURES = FEATURES.filter((feature) => feature.development).map((feature) => ({
@@ -223,8 +221,10 @@ export const RELEASES: Release[] = [
     file: siteConfig.links.dmg,
     size: siteConfig.release.size,
     items: [
+      { h: "The classic island, with updated icons", p: "TopShelf starts collapsed. Hover to open File Shelf or your chosen default. Click the island to reach your pinned modules, and use the pin to keep it open." },
+      { h: "Search inside TopShelf", p: "Use the blank search field to find Shelf files, modules and commands. Open All Modules to switch modules, run commands or return to a recent item." },
+      { h: "Wellness reminders stay brief", p: "Click a visible reminder to open Wellness. Opening the island normally takes you to the view you chose in Settings." },
       { h: "Celebration alerts", p: "Alarms, timers, meetings, reminders, goals and new mail arrive with a 1.9-second broadcast-style stinger. Choose Celebration, Colour flash or None, and a soft tick instead of a chime." },
-      { h: "Opens on your Shelf", p: "TopShelf now opens on the File Shelf by default. Hold ⌘ while you drag a file anywhere and it lands on the shelf. Folders and apps drag back out too." },
       { h: "Stays open while you use it", p: "If the pointer slips out after you've clicked, scrolled or dragged, TopShelf waits (3 seconds by default, adjustable from 0 to 10) before closing." },
       { h: "Install and start at login", p: "Opened from a download or the disk image, TopShelf offers to move itself into Applications, and it starts at login by default." },
       { h: "Clipboard upgrades", p: "Favourites and filters, rich text with copy as plain text, verification codes deleted after two minutes, ↑↓ ↩ and drag out, and AI actions on text with the opt-in Assistant." },
@@ -281,7 +281,7 @@ export function featurePages(): FeaturePage[] {
     title: f.title,
     body: f.body,
     seo: FEATURE_META[f.id].seo,
-    next: f.id === "wellness" ? WELLNESS_PAGE.next : f.next,
+    next: f.next,
     stage: f.stage,
     experimental: f.experimental,
     development: f.development,
