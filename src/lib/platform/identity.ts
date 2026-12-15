@@ -8,6 +8,7 @@ export type Principal = {
   issuer: string;
   subject: string;
   app: string;
+  emailKey?: string;
 };
 
 export type User = {
@@ -51,7 +52,8 @@ export async function authenticate(request: Request): Promise<Principal> {
   );
   const app = query.rows[0]?.id;
   if (!app) throw new ApiError(403, "unregistered_app");
-  return { issuer: credentials.issuer, subject: credentials.subject, app };
+  const emailKey = "emailKey" in credentials && typeof credentials.emailKey === "string" ? credentials.emailKey : undefined;
+  return { issuer: credentials.issuer, subject: credentials.subject, app, emailKey };
 }
 
 function invalidToken() { return new ApiError(401, "invalid_access_token", { "WWW-Authenticate": "Bearer" }); }

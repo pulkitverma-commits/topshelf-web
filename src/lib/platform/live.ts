@@ -1,7 +1,7 @@
 import { putUsername, username } from "./accounts";
 import { canonicalJson, decrypt, encrypt, fingerprint, sameFingerprint, type LiveBinding, type SealedPayload } from "./crypto";
 import { db, transaction } from "./db";
-import { communityAppId } from "./google-community";
+import { communityAppId, communityEmailKey } from "./google-community";
 import { ApiError, invalid, matching } from "./http";
 import type { Principal, User } from "./identity";
 import { consumeRateLimit } from "./transfers";
@@ -29,17 +29,18 @@ export async function createLiveProfile(actor: Principal, body: Record<string, u
   return putUsername(actor, { username: body.username, display_name: body.display_name }, photo);
 }
 
-export async function renew(user: User, actor: Principal, session: string, begin: boolean) {
+export async function renew(user: User, actor: Principal, session: string, begin: boolean, discoverEmail = false) {
+  const emailKey = discoverEmail ? actor.emailKey ?? null : null;
   const result = begin ? await db().query(
-    "INSERT INTO topshelf_platform.live_presence AS active (user_id, app_id, session_id, expires_at) " +
-    "VALUES ($1, $2, $3, " + expires + ") ON CONFLICT (user_id, app_id) DO UPDATE SET " +
-    "session_id = EXCLUDED.session_id, expires_at = EXCLUDED.expires_at " +
+    "INSERT INTO topshelf_platform.live_presence AS active (user_id, app_id, session_id, expires_at, discovery_email_key) " +
+    "VALUES ($1, $2, $3, " + expires + ", $4) ON CONFLICT (user_id, app_id) DO UPDATE SET " +
+    "session_id = EXCLUDED.session_id, expires_at = EXCLUDED.expires_at, discovery_email_key = EXCLUDED.discovery_email_key " +
     "WHERE active.session_id = EXCLUDED.session_id OR active.expires_at <= clock_timestamp() RETURNING 1",
-    [user.id, actor.app, session],
+    [user.id, actor.app, session, emailKey],
   ) : await db().query(
-    "UPDATE topshelf_platform.live_presence SET expires_at = " + expires +
+    "UPDATE topshelf_platform.live_presence SET expires_at = " + expires + ", discovery_email_key = $4" +
     " WHERE user_id = $1 AND app_id = $2 AND session_id = $3 AND expires_at > clock_timestamp() RETURNING 1",
-    [user.id, actor.app, session],
+    [user.id, actor.app, session, emailKey],
   );
   if (!result.rowCount) throw new ApiError(409, begin ? "already_online" : "presence_expired");
 }
@@ -53,20 +54,48 @@ export async function leave(user: User, actor: Principal, session: string) {
 
 type LiveRow = LiveBinding & SealedPayload & { sender_username: string; sender_display_name: string };
 
-export async function liveState(user: User, actor: Principal, session: string, prefix: string) {
-  if (prefix && !/^[a-z0-9_]{1,32}$/.test(prefix)) return invalid();
+export function liveSearch(request: Request) {
+  const encoded = request.headers.get("x-topshelf-search");
+  if (encoded === null) {
+    const term = (new URL(request.url).searchParams.get("q") ?? "").trim().toLowerCase();
+    if (term && !/^[a-z0-9_]{1,32}$/.test(term)) return invalid();
+    return { term, mode: "username" as const };
+  }
+  let text: string;
+  try { text = decodeURIComponent(encoded).trim().toLowerCase(); } catch { return invalid(); }
+  if (text.length > 254 || /[\x00-\x1f\x7f]/.test(text)) return invalid();
+  if (text.startsWith("@")) return { term: text.slice(1), mode: "username" as const };
+  if (text.includes("@")) return { term: text, mode: "email" as const };
+  return { term: text, mode: "name" as const };
+}
+
+export async function liveState(user: User, actor: Principal, session: string, search: ReturnType<typeof liveSearch>) {
   const values = [user.id, actor.app, session];
   const own = "p.user_id = $1 AND p.app_id = $2 AND p.session_id = $3 AND p.expires_at > clock_timestamp()";
   const active = await db().query("SELECT 1 FROM topshelf_platform.live_presence p WHERE " + own, values);
   if (!active.rowCount) throw new ApiError(409, "presence_expired");
+  let term: string | null = search.term;
+  let condition = "left(u.username, length($4::text)) = $4";
+  if (search.mode === "name") condition = "(" + condition + " OR strpos(lower(u.display_name), $4) > 0)";
+  if (search.mode === "email") {
+    term = actor.emailKey ? await communityEmailKey(term) : null;
+    if (term) {
+      const allowed = await db().query(
+        "UPDATE topshelf_platform.live_presence AS p SET last_email_lookup = clock_timestamp() WHERE " + own +
+        " AND (p.last_email_lookup IS NULL OR p.last_email_lookup <= clock_timestamp() - interval '1 second') RETURNING 1", values,
+      );
+      if (!allowed.rowCount) term = null;
+    }
+    condition = "p.discovery_email_key = $4";
+  }
   const [online, inbox] = await Promise.all([
     db().query(
       "SELECT u.username, u.display_name, encode(u.live_avatar_jpeg, 'base64') AS avatar_jpeg FROM topshelf_platform.live_presence p " +
       "JOIN topshelf_platform.users u ON u.id = p.user_id WHERE p.app_id = $2 AND p.user_id <> $1 " +
-      "AND p.expires_at > clock_timestamp() AND left(u.username, length($4::text)) = $4 " +
+      "AND p.expires_at > clock_timestamp() AND " + condition + " " +
       "AND EXISTS (SELECT 1 FROM topshelf_platform.live_presence p WHERE " + own + ") " +
       "ORDER BY u.username LIMIT 60",
-      [...values, prefix],
+      [...values, term],
     ),
     db().query<LiveRow>(
       "SELECT d.*, u.username AS sender_username, u.display_name AS sender_display_name " +
@@ -81,6 +110,7 @@ export async function liveState(user: User, actor: Principal, session: string, p
     ),
   ]);
   return {
+    ...(search.mode === "email" && { emailMatch: online.rows.length > 0 }),
     people: online.rows.map((person) => ({ ...person, avatar_jpeg: person.avatar_jpeg?.replace(/\s/g, "") ?? null })),
     incoming: inbox.rows.map((row) => ({
       id: row.id, kind: row.payload_type, sender: row.sender_username, sender_name: row.sender_display_name,

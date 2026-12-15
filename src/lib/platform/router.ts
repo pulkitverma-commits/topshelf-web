@@ -4,7 +4,7 @@ import {
 } from "./accounts";
 import { ApiError, empty, invalid, json, limitParam, MAX_TRANSFER_BYTES, objectBody, postgresCode, sinceParam, USERNAME } from "./http";
 import { authenticate, requireUser, type Principal } from "./identity";
-import { acknowledgeLive, createLiveProfile, deliver, leave, liveSession, liveState, renew, UUID } from "./live";
+import { acknowledgeLive, createLiveProfile, deliver, leave, liveSearch, liveSession, liveState, renew, UUID } from "./live";
 import { approvedOrigin, requireAppOrigin, withOrigin } from "./origins";
 import { exchangeCommunityToken, requireCommunitySignInReady } from "./google-community";
 import { acknowledge, listTransfers, sendTransfer } from "./transfers";
@@ -28,11 +28,11 @@ const routes: Route[] = [
     return json(await createLiveProfile(actor, await objectBody(req, 18_000)));
   } },
   { method: "POST", path: match("live/presence"), run: async (req, actor) => {
-    await renew(await requireUser(actor), actor, liveSession(req, actor), true);
+    await renew(await requireUser(actor), actor, liveSession(req, actor), true, req.headers.get("x-topshelf-email-discovery") === "1");
     return empty();
   } },
   { method: "PUT", path: match("live/presence"), run: async (req, actor) => {
-    await renew(await requireUser(actor), actor, liveSession(req, actor), false);
+    await renew(await requireUser(actor), actor, liveSession(req, actor), false, req.headers.get("x-topshelf-email-discovery") === "1");
     return empty();
   } },
   { method: "DELETE", path: match("live/presence"), run: async (req, actor) => {
@@ -40,8 +40,7 @@ const routes: Route[] = [
     return empty();
   } },
   { method: "GET", path: match("live/state"), run: async (req, actor) => {
-    const prefix = (new URL(req.url).searchParams.get("q") ?? "").trim().toLowerCase();
-    return json(await liveState(await requireUser(actor), actor, liveSession(req, actor), prefix));
+    return json(await liveState(await requireUser(actor), actor, liveSession(req, actor), liveSearch(req)));
   } },
   { method: "POST", path: match("live/deliveries"), run: async (req, actor) => {
     await deliver(await requireUser(actor), actor, liveSession(req, actor), await objectBody(req, MAX_TRANSFER_BYTES));

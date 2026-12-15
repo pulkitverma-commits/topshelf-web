@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import {
   CompactEncrypt, SignJWT, compactDecrypt, createRemoteJWKSet, importJWK, jwtVerify,
   type JWK,
@@ -90,9 +91,22 @@ function validSubject(value: unknown): value is string {
 
 type Provider = {
   exchange(fields: URLSearchParams): Promise<Record<string, unknown>>;
-  identify(reply: Record<string, unknown>, nonce: string): Promise<string>;
-  identifyRefreshed(access: string): Promise<string>;
+  identify(reply: Record<string, unknown>, nonce: string): Promise<GoogleIdentity>;
+  identifyRefreshed(access: string): Promise<GoogleIdentity>;
 };
+
+type GoogleIdentity = { subject: string; email?: string };
+
+function verifiedEmail(claims: Record<string, unknown>) {
+  return claims.email_verified === true && typeof claims.email === "string" ? claims.email : undefined;
+}
+
+export async function communityEmailKey(email: string | undefined) {
+  const normalized = email?.trim().toLowerCase();
+  if (!normalized || normalized.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalized)) return null;
+  const { refresh } = await keys();
+  return createHmac("sha256", refresh).update("topshelf-community-email\0").update(normalized).digest("hex");
+}
 
 const google: Provider = {
   async exchange(fields) {
@@ -117,7 +131,7 @@ const google: Provider = {
           (Array.isArray(payload.aud) && payload.aud.length > 1 && payload.azp !== googleCommunityClientId())) {
         throw new Error("Wrong Google identity binding");
       }
-      return payload.sub;
+      return { subject: payload.sub, email: verifiedEmail(payload) };
     } catch {
       throw new ApiError(401, "sign_in_required");
     }
@@ -130,15 +144,16 @@ const google: Provider = {
     if (!reply.ok) throw new ApiError(502, "google_unavailable");
     const data = await reply.json();
     if (!validSubject(data?.sub)) throw new ApiError(401, "sign_in_required");
-    return data.sub;
+    return { subject: data.sub, email: verifiedEmail(data) };
   },
 };
 
-async function accessToken(subject: string) {
+async function accessToken(identity: GoogleIdentity) {
   const { signing } = await keys();
-  return new SignJWT({ client_id: googleCommunityClientId() })
+  const emailKey = await communityEmailKey(identity.email);
+  return new SignJWT({ client_id: googleCommunityClientId(), ...(emailKey && { email_key: emailKey }) })
     .setProtectedHeader({ typ: "at+jwt", alg: "ES256", kid: privateKeyId })
-    .setIssuer(communityIssuer).setAudience(platformAudience).setSubject(subject)
+    .setIssuer(communityIssuer).setAudience(platformAudience).setSubject(identity.subject)
     .setIssuedAt().setExpirationTime(`${accessSeconds}s`).sign(signing);
 }
 
@@ -151,7 +166,8 @@ export async function verifyCommunityAccess(token: string) {
     });
     if (protectedHeader.kid !== privateKeyId || !validSubject(payload.sub) ||
         payload.client_id !== googleCommunityClientId()) throw new Error("Wrong Community client");
-    return { issuer: googleIssuer, subject: payload.sub, clientId: googleCommunityClientId() };
+    const emailKey = typeof payload.email_key === "string" && /^[a-f0-9]{64}$/.test(payload.email_key) ? payload.email_key : undefined;
+    return { issuer: googleIssuer, subject: payload.sub, clientId: googleCommunityClientId(), emailKey };
   } catch {
     throw new ApiError(401, "invalid_access_token", { "WWW-Authenticate": "Bearer" });
   }
@@ -188,7 +204,7 @@ export async function exchangeCommunityToken(request: Request, provider: Provide
   const clientId = googleCommunityClientId();
   if (body.client_id !== clientId) return invalid();
   const fields = new URLSearchParams({ client_id: clientId });
-  let subject: string;
+  let identity: GoogleIdentity;
   let refreshToken: string | undefined;
   if (body.grant_type === "authorization_code") {
     const port = typeof body.redirect_uri === "string" &&
@@ -203,9 +219,9 @@ export async function exchangeCommunityToken(request: Request, provider: Provide
     fields.set("code_verifier", body.code_verifier);
     fields.set("client_secret", await requireCommunitySignInReady());
     const reply = await provider.exchange(fields);
-    subject = await provider.identify(reply, body.nonce);
+    identity = await provider.identify(reply, body.nonce);
     if (safeCredential(reply.refresh_token)) {
-      refreshToken = await writeRefresh({ sub: subject, token: reply.refresh_token, clientId,
+      refreshToken = await writeRefresh({ sub: identity.subject, token: reply.refresh_token, clientId,
         expires: Math.floor(Date.now() / 1_000) + refreshSeconds });
     }
   } else if (body.grant_type === "refresh_token" && typeof body.refresh_token === "string" &&
@@ -216,15 +232,15 @@ export async function exchangeCommunityToken(request: Request, provider: Provide
     fields.set("client_secret", await requireCommunitySignInReady());
     const reply = await provider.exchange(fields);
     if (!safeCredential(reply.access_token)) throw new ApiError(502, "google_unavailable");
-    subject = await provider.identifyRefreshed(reply.access_token);
-    if (subject !== session.sub) throw new ApiError(401, "sign_in_required");
+    identity = await provider.identifyRefreshed(reply.access_token);
+    if (identity.subject !== session.sub) throw new ApiError(401, "sign_in_required");
     refreshToken = safeCredential(reply.refresh_token)
       ? await writeRefresh({ ...session, token: reply.refresh_token }) : body.refresh_token;
   } else {
     return invalid();
   }
   return json({
-    access_token: await accessToken(subject), expires_in: accessSeconds, token_type: "Bearer",
+    access_token: await accessToken(identity), expires_in: accessSeconds, token_type: "Bearer",
     ...(refreshToken && { refresh_token: refreshToken }),
   });
 }

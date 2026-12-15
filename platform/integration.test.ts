@@ -22,6 +22,7 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
   assert.equal(schemaExists.rows[0].present, null, "Use a fresh database for each test run");
   await admin.query(await readFile(new URL("./schema.sql", import.meta.url), "utf8"));
   await admin.query(await readFile(new URL("./live.sql", import.meta.url), "utf8"));
+  await admin.query(await readFile(new URL("./live-discovery.sql", import.meta.url), "utf8"));
   await admin.query(await readFile(new URL("./live-maintenance.sql", import.meta.url), "utf8"));
   const password = randomBytes(20).toString("hex");
   await admin.query("CREATE ROLE topshelf_platform_api NOLOGIN");
@@ -71,9 +72,10 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
     signed("owner", "desktop-client", "JWT"), signed("owner", "unregistered-client"),
   ]);
 
-  async function call(token: string, method: string, path: string, body?: unknown, key?: string, origin?: string, session?: string) {
+  async function call(token: string, method: string, path: string, body?: unknown, key?: string, origin?: string,
+                      session?: string, extraHeaders?: Record<string, string>) {
     const url = new URL(path, "https://api.topshelf.test");
-    const headers = new Headers({ Authorization: "Bearer " + token });
+    const headers = new Headers({ Authorization: "Bearer " + token, ...extraHeaders });
     if (body !== undefined) headers.set("Content-Type", "application/json");
     if (key) headers.set("Idempotency-Key", key);
     if (origin) headers.set("Origin", origin);
@@ -126,9 +128,9 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
       },
       async identify(reply: Record<string, unknown>, nonce: string) {
         assert.equal(nonce, "n".repeat(48));
-        return String(reply.access_token);
+        return { subject: String(reply.access_token), email: `${reply.access_token}@example.test` };
       },
-      async identifyRefreshed(access: string) { return access; },
+      async identifyRefreshed(access: string) { return { subject: access, email: `${access}@example.test` }; },
     };
     try {
       const grant = (subject: string) => ({
@@ -146,16 +148,29 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
       const refresh = await (await exchangeCommunityToken(refreshGrant(sessions[0]), fixtureProvider)).json();
       assert.ok(refresh.access_token);
       await assert.rejects(exchangeCommunityToken(refreshGrant(sessions[0]), {
-        ...fixtureProvider, async identifyRefreshed() { return "test-bob"; },
+        ...fixtureProvider, async identifyRefreshed() { return { subject: "test-bob" }; },
       }), { status: 401 });
       const [alice, bob] = [refresh.access_token, sessions[1].access_token];
       const [left, right] = [randomUUID(), randomUUID()];
       for (const [token, session, username] of [[alice, left, "community_alice"], [bob, right, "community_bob"]]) {
         assert.equal((await call(token, "GET", "/me")).data.username, null);
-        assert.equal((await call(token, "PUT", "/live/profile", { username, display_name: username }, undefined, undefined, session)).status, 200);
+        assert.equal((await call(token, "PUT", "/live/profile", { username, display_name: username === "community_bob" ? "Bob Morgan" : "Alice" }, undefined, undefined, session)).status, 200);
         assert.equal((await call(token, "POST", "/live/presence", undefined, undefined, undefined, session)).status, 204);
       }
       assert.equal((await call(alice, "GET", "/live/state?q=community_b", undefined, undefined, undefined, left)).data.people[0].username, "community_bob");
+      const search = (term: string) => call(alice, "GET", "/live/state", undefined, undefined, undefined, left,
+        { "X-TopShelf-Search": encodeURIComponent(term) });
+      assert.equal((await search("Morgan")).data.people[0].username, "community_bob");
+      assert.deepEqual((await search("test-bob@example.test")).data.people, []);
+      assert.equal((await call(bob, "PUT", "/live/presence", undefined, undefined, undefined, right,
+        { "X-TopShelf-Email-Discovery": "1" })).status, 204);
+      await admin.query("UPDATE topshelf_platform.live_presence SET last_email_lookup = NULL WHERE session_id = $1", [left]);
+      const exact = (await search("Test-Bob@example.test")).data;
+      assert.equal(exact.emailMatch, true);
+      assert.deepEqual(exact.people, [{ username: "community_bob", display_name: "Bob Morgan", avatar_jpeg: null }]);
+      assert.equal((await call(bob, "PUT", "/live/presence", undefined, undefined, undefined, right)).status, 204);
+      await admin.query("UPDATE topshelf_platform.live_presence SET last_email_lookup = NULL WHERE session_id = $1", [left]);
+      assert.deepEqual((await search("test-bob@example.test")).data.people, []);
       const message = { id: randomUUID(), recipient: "community_bob", kind: "chat", payload: { text: "Hello Bob" } };
       assert.equal((await call(alice, "POST", "/live/deliveries", message, undefined, undefined, left)).status, 204);
       assert.equal((await call(bob, "GET", "/live/state", undefined, undefined, undefined, right)).data.incoming[0].payload.text, "Hello Bob");
