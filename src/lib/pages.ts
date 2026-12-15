@@ -221,6 +221,7 @@ export const RELEASES: Release[] = [
     file: siteConfig.links.dmg,
     size: siteConfig.release.size,
     items: [
+      { h: "Community for Mac", p: "Search for Community in TopShelf and sign in with Google. Create a profile, find people whose app is open, and exchange one-to-one messages, clipboard items, or files up to 512 KB." },
       { h: "The classic island, with updated icons", p: "TopShelf starts collapsed. Hover to open File Shelf or your chosen default. Click the island to reach your pinned modules, and use the pin to keep it open." },
       { h: "Search inside TopShelf", p: "Use the blank search field to find Shelf files, modules and commands. Open All Modules to switch modules, run commands or return to a recent item." },
       { h: "Wellness reminders stay brief", p: "Click a visible reminder to open Wellness. Opening the island normally takes you to the view you chose in Settings." },

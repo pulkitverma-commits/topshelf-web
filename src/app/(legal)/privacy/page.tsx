@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   const mail = `mailto:${siteConfig.email}`;
   return (
     <Subpage crumbs={[{ name: "Privacy", path: "/privacy" }]}>
-      <PageHead kicker="Last updated 7 December 2026" title={<>Privacy <b>policy.</b></>} lead={`${siteConfig.company} makes TopShelf. This policy explains what the TopShelf app for Mac and this website do with data. Most app data stays on your Mac.`} />
+      <PageHead kicker="Last updated 15 December 2026" title={<>Privacy <b>policy.</b></>} lead={`${siteConfig.company} makes TopShelf. This policy explains what the TopShelf app for Mac and this website do with data. Most app data stays on your Mac.`} />
       <Prose>
         <h2>The short version</h2>
         <ul>
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         </ul>
 
         <h2>What stays on your Mac</h2>
-        <p>Clipboard history, Shelf copies, notes, break statistics and wellness history are stored on your Mac by default. API keys and Cloud Save sign-in tokens are stored in the macOS Keychain.</p>
+        <p>Clipboard history, Shelf copies, notes, break statistics and wellness history are stored on your Mac by default. API keys and sign-in tokens for Cloud Save and Community are stored in the macOS Keychain.</p>
 
         <h2>Network requests the app makes</h2>
         <ol>
@@ -32,6 +32,7 @@ export default function PrivacyPage() {
           <li><strong>Send Securely</strong> sends content you choose to OnePeek after encrypting it on your Mac.</li>
           <li><strong>iCloud sync</strong> can sync settings and quick notes through your Apple Account on builds signed for iCloud.</li>
           <li><strong>Cloud Save</strong> uploads the files you choose to the TopShelf folder in your connected Google Drive account.</li>
+          <li><strong>Community</strong> uses Google sign-in and stores your account identifier, username, display name, and optional profile photo. Your profile is discoverable while you are online. The service encrypts the messages, clipboard items, and files you choose to send while they wait for delivery. Delivered content is cleared when the recipient&apos;s app acknowledges it. Expired deliveries are removed by an automatic cleanup job.</li>
           <li><strong>Device Health sync, in development builds:</strong> when you link a supported account and turn on sync, selected device readings and settings are sent to that account.</li>
         </ol>
 

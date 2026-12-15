@@ -1,12 +1,13 @@
 {
   "version": "1.2.2 preview",
-  "build": "6aa70d6",
-  "bundleBuild": 230,
-  "file": "/downloads/TopShelf-1.2.2-preview-6aa70d6.dmg",
-  "size": "10.0 MB",
-  "sha256": "bc0950c040915381635db8f291bc38944206bbe39a86be2f4aec31932f3a8d51",
+  "build": "59ec330",
+  "bundleBuild": 232,
+  "file": "/downloads/TopShelf-1.2.2-preview-59ec330.dmg",
+  "size": "10.1 MB",
+  "sha256": "22eb71550868f77d5b46b968edbe6ea2682e15ef10fcbaa6269a88f566a82612",
   "date": "2026-12-15",
   "changes": [
+    "Sign in with Google to find Community members who are online and exchange messages, clipboard items, or small files.",
     "Hover to open the classic island with updated icons, File Shelf, search, pin, and Settings.",
     "Wellness reminders stay separate from the default view.",
     "Search TopShelf files, built-in modules, and commands using the blank search field.",
