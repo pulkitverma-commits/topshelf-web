@@ -1,15 +1,17 @@
 {
   "version": "1.2.1 preview",
-  "build": "27d8659",
-  "bundleBuild": 212,
-  "file": "/downloads/TopShelf-1.2.1-preview-27d8659.dmg",
-  "size": "9.7 MB",
-  "sha256": "b1acfdbace7ed4e346f664de0664b2f4eadfba906445ee34241523a30fdb09fc",
-  "date": "2026-12-14",
+  "build": "381c821",
+  "bundleBuild": 215,
+  "file": "/downloads/TopShelf-1.2.1-preview-381c821.dmg",
+  "size": "9.8 MB",
+  "sha256": "bc04eedd9431f1fb730222860f6762da0bbc06fcde0474771bd55ade375c28a6",
+  "date": "2026-12-15",
   "changes": [
     "Drag File Shelf items as native file URLs for WhatsApp and other Mac apps.",
-    "Search the File Shelf by filename and see matches as you type.",
-    "Drag matching files together when a search is active.",
+    "Search local apps, files, folders, and TopShelf from a blank text field.",
+    "Press Return or click the Return button to submit your search.",
+    "Find and enable every module through All or search.",
+    "Drag files out of search, the File Shelf, or clipboard history using native macOS file URLs.",
     "Undo an accidental Calculator keystroke with the Undo button or Command-Z.",
     "Calculator history keeps up to 1,000 entries across restarts and shows full expressions."
   ]
