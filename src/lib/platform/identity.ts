@@ -1,7 +1,8 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, decodeJwt, jwtVerify } from "jose";
 import type { PoolClient } from "pg";
 import { db } from "./db";
 import { ApiError } from "./http";
+import { communityIssuer, verifyCommunityAccess } from "./google-community";
 
 export type Principal = {
   issuer: string;
@@ -24,7 +25,7 @@ function configuration() {
   const issuer = process.env.TOPSHELF_IDENTITY_ISSUER;
   const audience = process.env.TOPSHELF_IDENTITY_AUDIENCE;
   const jwksUrl = process.env.TOPSHELF_IDENTITY_JWKS_URL;
-  if (!issuer || !audience || !jwksUrl) throw new ApiError(503, "platform_unavailable");
+  if (!issuer || !audience || !jwksUrl) return null;
   const endpoint = new URL(jwksUrl);
   const issuerUrl = new URL(issuer);
   const localTest = process.env.NODE_ENV === "test" &&
@@ -40,7 +41,24 @@ function configuration() {
 export async function authenticate(request: Request): Promise<Principal> {
   const token = /^Bearer ([A-Za-z0-9_.-]{1,8192})$/i.exec(request.headers.get("authorization") ?? "")?.[1];
   if (!token) throw new ApiError(401, "authentication_required", { "WWW-Authenticate": "Bearer" });
+  let issuer: string | undefined;
+  try { issuer = decodeJwt(token).iss; }
+  catch { throw invalidToken(); }
+  const credentials = issuer === communityIssuer ? await verifyCommunityAccess(token) : await verifyExternalAccess(token);
+  const query = await db().query<{ id: string }>(
+    "SELECT id FROM topshelf_platform.apps WHERE oidc_client_id = $1 AND active",
+    [credentials.clientId],
+  );
+  const app = query.rows[0]?.id;
+  if (!app) throw new ApiError(403, "unregistered_app");
+  return { issuer: credentials.issuer, subject: credentials.subject, app };
+}
+
+function invalidToken() { return new ApiError(401, "invalid_access_token", { "WWW-Authenticate": "Bearer" }); }
+
+async function verifyExternalAccess(token: string) {
   const config = configuration();
+  if (!config) throw invalidToken();
   let subject: string;
   let clientId: string;
   try {
@@ -64,16 +82,9 @@ export async function authenticate(request: Request): Promise<Principal> {
     subject = payload.sub;
     clientId = claim;
   } catch {
-    throw new ApiError(401, "invalid_access_token", { "WWW-Authenticate": "Bearer" });
+    throw invalidToken();
   }
-
-  const query = await db().query<{ id: string }>(
-    "SELECT id FROM topshelf_platform.apps WHERE oidc_client_id = $1 AND active",
-    [clientId],
-  );
-  const app = query.rows[0]?.id;
-  if (!app) throw new ApiError(403, "unregistered_app");
-  return { issuer: config.issuer, subject, app };
+  return { issuer: config.issuer, subject, clientId };
 }
 
 export async function findUser(principal: Principal, client: PoolClient | ReturnType<typeof db> = db()) {

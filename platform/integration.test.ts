@@ -7,6 +7,7 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { Pool } from "pg";
 import { db } from "../src/lib/platform/db";
 import { handlePlatformRequest } from "../src/lib/platform/router";
+import { exchangeCommunityToken, googleCommunityClientId } from "../src/lib/platform/google-community";
 
 test("community transfers enforce identity, encryption, delivery scope and idempotency", async (t) => {
   const testUrl = process.env.TOPSHELF_PLATFORM_TEST_DATABASE_URL;
@@ -96,6 +97,72 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
   assert.equal((await call(ownerInventory, "GET", "/me", undefined, undefined, origin)).status, 200);
   assert.equal((await call(owner, "GET", "/me", undefined, undefined, origin)).status, 403);
   assert.equal((await call(ownerInventory, "GET", "/me", undefined, undefined, "https://unknown.topshelf.test")).status, 403);
+
+  await t.test("two distinct Google Community identities can securely exchange live messages", async () => {
+    const googleClientId = googleCommunityClientId();
+    const deviceApp = "topshelf-mac";
+    const { privateKey: key } = await generateKeyPair("ES256", { extractable: true });
+    process.env.TOPSHELF_COMMUNITY_SIGNING_JWK = JSON.stringify(await exportJWK(key));
+    process.env.TOPSHELF_COMMUNITY_REFRESH_KEY = randomBytes(32).toString("base64");
+    process.env.TOPSHELF_GOOGLE_DESKTOP_CLIENT_SECRET = "test-google-client-secret";
+    process.env.TOPSHELF_COMMUNITY_APP_ID = deviceApp;
+    await admin.query("INSERT INTO topshelf_platform.apps (id, oidc_client_id) VALUES ($1, $2)", [deviceApp, googleClientId]);
+    const payload = (grant: Record<string, string>) => new Request("https://gettopshelf.co/api/platform/v1/auth/google/token", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...grant, client_id: googleClientId }),
+    });
+    const fixtureProvider = {
+      async exchange(fields: URLSearchParams) {
+        assert.equal(fields.get("client_secret"), "test-google-client-secret");
+        const identifier = fields.get("code") ?? fields.get("refresh_token")?.replace("google-refresh-", "");
+        assert.ok(identifier === "test-alice" || identifier === "test-bob");
+        return { access_token: identifier, refresh_token: "google-refresh-" + identifier };
+      },
+      async identify(reply: Record<string, unknown>, nonce: string) {
+        assert.equal(nonce, "n".repeat(48));
+        return String(reply.access_token);
+      },
+      async identifyRefreshed(access: string) { return access; },
+    };
+    try {
+      const grant = (subject: string) => ({
+        grant_type: "authorization_code", code: subject, code_verifier: "v".repeat(64),
+        redirect_uri: "http://127.0.0.1:54321/oauth", nonce: "n".repeat(48),
+      });
+      await assert.rejects(exchangeCommunityToken(payload({ ...grant("test-alice"), redirect_uri: "https://example.com/oauth" }), fixtureProvider),
+        { status: 400 });
+      const sessions = await Promise.all(["test-alice", "test-bob"].map(async (id) =>
+        (await exchangeCommunityToken(payload(grant(id)), fixtureProvider)).json()));
+      assert.notEqual(sessions[0].access_token, sessions[1].access_token);
+      assert.ok(!sessions[0].refresh_token.includes("google-refresh"));
+      const refreshGrant = (response: { refresh_token: string }) =>
+        payload({ grant_type: "refresh_token", refresh_token: response.refresh_token });
+      const refresh = await (await exchangeCommunityToken(refreshGrant(sessions[0]), fixtureProvider)).json();
+      assert.ok(refresh.access_token);
+      await assert.rejects(exchangeCommunityToken(refreshGrant(sessions[0]), {
+        ...fixtureProvider, async identifyRefreshed() { return "test-bob"; },
+      }), { status: 401 });
+      const [alice, bob] = [refresh.access_token, sessions[1].access_token];
+      const [left, right] = [randomUUID(), randomUUID()];
+      for (const [token, session, username] of [[alice, left, "community_alice"], [bob, right, "community_bob"]]) {
+        assert.equal((await call(token, "GET", "/me")).data.username, null);
+        assert.equal((await call(token, "PUT", "/live/profile", { username, display_name: username }, undefined, undefined, session)).status, 200);
+        assert.equal((await call(token, "POST", "/live/presence", undefined, undefined, undefined, session)).status, 204);
+      }
+      assert.equal((await call(alice, "GET", "/live/state?q=community_b", undefined, undefined, undefined, left)).data.people[0].username, "community_bob");
+      const message = { id: randomUUID(), recipient: "community_bob", kind: "chat", payload: { text: "Hello Bob" } };
+      assert.equal((await call(alice, "POST", "/live/deliveries", message, undefined, undefined, left)).status, 204);
+      assert.equal((await call(bob, "GET", "/live/state", undefined, undefined, undefined, right)).data.incoming[0].payload.text, "Hello Bob");
+      const reply = { id: randomUUID(), recipient: "community_alice", kind: "chat", payload: { text: "Hello Alice" } };
+      assert.equal((await call(bob, "POST", "/live/deliveries", reply, undefined, undefined, right)).status, 204);
+      assert.equal((await call(alice, "GET", "/live/state", undefined, undefined, undefined, left)).data.incoming[0].payload.text, "Hello Alice");
+      assert.equal((await call(bob, "DELETE", "/live/presence", undefined, undefined, undefined, right)).status, 204);
+      assert.equal((await call(alice, "POST", "/live/deliveries", { ...message, id: randomUUID() },
+        undefined, undefined, left)).data.error, "recipient_offline");
+    } finally {
+      process.env.TOPSHELF_COMMUNITY_APP_ID = "desk";
+    }
+  });
 
   assert.equal((await call(owner, "PUT", "/me/username", { username: "Alice" })).data.username, "alice");
   assert.equal((await call(bob, "PUT", "/me/username", { username: "alice" })).status, 409);

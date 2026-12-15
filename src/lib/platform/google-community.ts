@@ -1,0 +1,194 @@
+import {
+  CompactEncrypt, SignJWT, compactDecrypt, createRemoteJWKSet, importJWK, jwtVerify,
+  type JWK,
+} from "jose";
+import { ApiError, invalid, json, objectBody } from "./http";
+
+export const communityIssuer = "https://gettopshelf.co/api/platform/v1/auth/google";
+const platformAudience = "https://gettopshelf.co/api/platform/v1";
+const googleIssuer = "https://accounts.google.com";
+const defaultClientId = "233732592157-97jevep24j10se15n9mhi3gbjpdr33gt.apps.googleusercontent.com";
+const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"), { timeoutDuration: 4_000 });
+const accessSeconds = 900;
+const refreshSeconds = 30 * 86_400;
+const privateKeyId = "community-v1";
+const refreshType = "topshelf-community-refresh+jwe";
+
+export function googleCommunityClientId() {
+  return process.env.TOPSHELF_GOOGLE_DESKTOP_CLIENT_ID?.trim() || defaultClientId;
+}
+
+async function loadKeys(signingJwk: string, encodedRefreshKey: string) {
+  const privateKey = JSON.parse(signingJwk) as JWK;
+  const refresh = Buffer.from(encodedRefreshKey, "base64");
+  if (privateKey.kty !== "EC" || privateKey.crv !== "P-256" || !privateKey.d ||
+      refresh.length !== 32 || refresh.toString("base64") !== encodedRefreshKey) {
+    throw new Error("Invalid Community keys");
+  }
+  const { kty, crv, x, y } = privateKey;
+  const signing = await importJWK(privateKey, "ES256");
+  const verifying = await importJWK({ kty, crv, x, y }, "ES256");
+  return { signing, verifying, refresh };
+}
+
+let storedKeys: ReturnType<typeof loadKeys> | undefined;
+
+function keys() {
+  if (!storedKeys) {
+    const signing = process.env.TOPSHELF_COMMUNITY_SIGNING_JWK;
+    const refresh = process.env.TOPSHELF_COMMUNITY_REFRESH_KEY;
+    if (!signing || !refresh) throw new ApiError(503, "platform_unavailable");
+    storedKeys = loadKeys(signing, refresh);
+  }
+  return storedKeys;
+}
+
+function safeCredential(value: unknown): value is string {
+  return typeof value === "string" && /^[!-~]{1,4096}$/.test(value);
+}
+
+function validSubject(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= 255;
+}
+
+type Provider = {
+  exchange(fields: URLSearchParams): Promise<Record<string, unknown>>;
+  identify(reply: Record<string, unknown>, nonce: string): Promise<string>;
+  identifyRefreshed(access: string): Promise<string>;
+};
+
+const google: Provider = {
+  async exchange(fields) {
+    const reply = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST", body: fields, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12_000),
+    });
+    const data = await reply.json();
+    if (data?.error === "invalid_grant") throw new ApiError(401, "sign_in_required");
+    if (data?.error === "invalid_client") throw new ApiError(503, "platform_unavailable");
+    if (!reply.ok || !safeCredential(data?.access_token)) throw new ApiError(502, "google_unavailable");
+    return data;
+  },
+  async identify(reply, nonce) {
+    if (typeof reply.id_token !== "string") throw new ApiError(401, "sign_in_required");
+    try {
+      const { payload } = await jwtVerify(reply.id_token, googleKeys, {
+        algorithms: ["RS256"], issuer: [googleIssuer, "accounts.google.com"], audience: googleCommunityClientId(),
+        requiredClaims: ["sub", "iat", "exp", "nonce"], clockTolerance: 5, maxTokenAge: "10m",
+      });
+      if (!validSubject(payload.sub) || payload.nonce !== nonce ||
+          (payload.azp !== undefined && payload.azp !== googleCommunityClientId()) ||
+          (Array.isArray(payload.aud) && payload.aud.length > 1 && payload.azp !== googleCommunityClientId())) {
+        throw new Error("Wrong Google identity binding");
+      }
+      return payload.sub;
+    } catch {
+      throw new ApiError(401, "sign_in_required");
+    }
+  },
+  async identifyRefreshed(access) {
+    const reply = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      headers: { Authorization: "Bearer " + access }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12_000),
+    });
+    if (reply.status === 401 || reply.status === 403) throw new ApiError(401, "sign_in_required");
+    if (!reply.ok) throw new ApiError(502, "google_unavailable");
+    const data = await reply.json();
+    if (!validSubject(data?.sub)) throw new ApiError(401, "sign_in_required");
+    return data.sub;
+  },
+};
+
+async function accessToken(subject: string) {
+  const { signing } = await keys();
+  return new SignJWT({ client_id: googleCommunityClientId() })
+    .setProtectedHeader({ typ: "at+jwt", alg: "ES256", kid: privateKeyId })
+    .setIssuer(communityIssuer).setAudience(platformAudience).setSubject(subject)
+    .setIssuedAt().setExpirationTime(`${accessSeconds}s`).sign(signing);
+}
+
+export async function verifyCommunityAccess(token: string) {
+  const { verifying } = await keys();
+  try {
+    const { payload, protectedHeader } = await jwtVerify(token, verifying, {
+      algorithms: ["ES256"], issuer: communityIssuer, audience: platformAudience, typ: "at+jwt",
+      requiredClaims: ["sub", "iat", "exp", "client_id"], maxTokenAge: accessSeconds, clockTolerance: 5,
+    });
+    if (protectedHeader.kid !== privateKeyId || !validSubject(payload.sub) ||
+        payload.client_id !== googleCommunityClientId()) throw new Error("Wrong Community client");
+    return { issuer: googleIssuer, subject: payload.sub, clientId: googleCommunityClientId() };
+  } catch {
+    throw new ApiError(401, "invalid_access_token", { "WWW-Authenticate": "Bearer" });
+  }
+}
+
+type RefreshSession = { sub: string; token: string; expires: number; clientId: string };
+
+async function readRefresh(token: string): Promise<RefreshSession> {
+  const { refresh } = await keys();
+  try {
+    const packet = await compactDecrypt(token, refresh, {
+      keyManagementAlgorithms: ["dir"], contentEncryptionAlgorithms: ["A256GCM"],
+    });
+    const session = JSON.parse(new TextDecoder().decode(packet.plaintext)) as RefreshSession;
+    if (packet.protectedHeader.typ !== refreshType || !validSubject(session.sub) ||
+        session.clientId !== googleCommunityClientId() || !safeCredential(session.token) ||
+        !Number.isSafeInteger(session.expires) || session.expires <= Date.now() / 1_000) {
+      throw new Error("Invalid refresh session");
+    }
+    return session;
+  } catch {
+    throw new ApiError(401, "sign_in_required");
+  }
+}
+
+async function writeRefresh(session: RefreshSession) {
+  const { refresh } = await keys();
+  return new CompactEncrypt(Buffer.from(JSON.stringify(session)))
+    .setProtectedHeader({ alg: "dir", enc: "A256GCM", typ: refreshType }).encrypt(refresh);
+}
+
+export async function exchangeCommunityToken(request: Request, provider: Provider = google): Promise<Response> {
+  const body = await objectBody(request, 12_288);
+  const clientId = googleCommunityClientId();
+  const secret = process.env.TOPSHELF_GOOGLE_DESKTOP_CLIENT_SECRET?.trim();
+  if (!secret) throw new ApiError(503, "platform_unavailable");
+  if (body.client_id !== clientId) return invalid();
+  const fields = new URLSearchParams({ client_id: clientId, client_secret: secret });
+  let subject: string;
+  let refreshToken: string | undefined;
+  if (body.grant_type === "authorization_code") {
+    const port = typeof body.redirect_uri === "string" &&
+      /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/oauth$/.exec(body.redirect_uri);
+    if (!port || Number(port[1]) > 65535 || typeof body.redirect_uri !== "string" ||
+        !safeCredential(body.code) || typeof body.code_verifier !== "string" ||
+        !/^[A-Za-z0-9._~-]{43,128}$/.test(body.code_verifier) ||
+        typeof body.nonce !== "string" || !/^[A-Za-z0-9_-]{32,128}$/.test(body.nonce)) return invalid();
+    await keys();
+    fields.set("grant_type", "authorization_code");
+    fields.set("redirect_uri", body.redirect_uri);
+    fields.set("code", body.code);
+    fields.set("code_verifier", body.code_verifier);
+    const reply = await provider.exchange(fields);
+    subject = await provider.identify(reply, body.nonce);
+    if (safeCredential(reply.refresh_token)) {
+      refreshToken = await writeRefresh({ sub: subject, token: reply.refresh_token, clientId,
+        expires: Math.floor(Date.now() / 1_000) + refreshSeconds });
+    }
+  } else if (body.grant_type === "refresh_token" && typeof body.refresh_token === "string" &&
+             body.refresh_token.length <= 8_192 && /^[A-Za-z0-9_.-]+$/.test(body.refresh_token)) {
+    const session = await readRefresh(body.refresh_token);
+    fields.set("grant_type", "refresh_token");
+    fields.set("refresh_token", session.token);
+    const reply = await provider.exchange(fields);
+    if (!safeCredential(reply.access_token)) throw new ApiError(502, "google_unavailable");
+    subject = await provider.identifyRefreshed(reply.access_token);
+    if (subject !== session.sub) throw new ApiError(401, "sign_in_required");
+    refreshToken = safeCredential(reply.refresh_token)
+      ? await writeRefresh({ ...session, token: reply.refresh_token }) : body.refresh_token;
+  } else {
+    return invalid();
+  }
+  return json({
+    access_token: await accessToken(subject), expires_in: accessSeconds, token_type: "Bearer",
+    ...(refreshToken && { refresh_token: refreshToken }),
+  });
+}

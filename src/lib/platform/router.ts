@@ -6,6 +6,7 @@ import { ApiError, empty, invalid, json, limitParam, MAX_TRANSFER_BYTES, objectB
 import { authenticate, requireUser, type Principal } from "./identity";
 import { acknowledgeLive, createLiveProfile, deliver, leave, liveSession, liveState, renew, UUID } from "./live";
 import { approvedOrigin, requireAppOrigin, withOrigin } from "./origins";
+import { exchangeCommunityToken } from "./google-community";
 import { acknowledge, listTransfers, sendTransfer } from "./transfers";
 import { dispatchWebhooks, setWebhook } from "./webhooks";
 
@@ -107,6 +108,10 @@ export async function handlePlatformRequest(request: Request, segments: string[]
   try {
     if (segments.some((part) => part.includes("/"))) throw new ApiError(404, "not_found");
     const path = segments.join("/");
+    if (path === "auth/google/token") {
+      if (request.method !== "POST") throw new ApiError(405, "method_not_allowed", { Allow: "POST" });
+      return await exchangeCommunityToken(request);
+    }
     if (path === "internal/webhooks/dispatch") {
       if (request.method !== "POST") throw new ApiError(405, "method_not_allowed", { Allow: "POST" });
       return json(await dispatchWebhooks(request));
