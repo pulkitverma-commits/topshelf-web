@@ -38,6 +38,7 @@ export const siteConfig = {
   release: {
     version: latestBuild.version,
     build: latestBuild.build,
+    bundleBuild: latestBuild.bundleBuild,
     size: latestBuild.size,
     stableVersion: "1.0.0",
     stableSize: "2.9 MB",

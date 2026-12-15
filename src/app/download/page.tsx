@@ -21,7 +21,8 @@ const STEPS = [
 
 export default function DownloadPage() {
   const rows = [
-    ["Version", `${siteConfig.release.version} (build ${siteConfig.release.build})`],
+    ["Version", siteConfig.release.version],
+    ["Build", `${siteConfig.release.bundleBuild} · ${siteConfig.release.build}`],
     ["Size", `${siteConfig.release.size} disk image`],
     ["Requires", siteConfig.requirements.systemRequirementsLabel],
     ["Price", "Free preview"],

@@ -13,7 +13,7 @@ const areas = [
   { id: "chat", label: "Chat Securely", icon: Lock, heading: "A quiet place to talk one-to-one.",
     detail: "Open an encrypted OnePeek chat right inside the island. Invite one other person and keep the conversation in the same window." },
   { id: "alerts", label: "Alerts & weather", icon: Bell, heading: "Give alerts their own motion.",
-    detail: "Pick from ten animations and replay them in Settings. Set a city with a free OpenWeather key to see weather and AQI every six hours while TopShelf is running." },
+    detail: "Pick from ten animations and replay them in Settings. Get weather and US AQI every six hours while TopShelf is running. Detect your city automatically or enter it in Settings without an API key." },
   { id: "mail", label: "Inbox", icon: Mail, heading: "One email at a time.",
     detail: "Choose a mail account and scroll through recent messages, newest first. Open the message you picked inside TopShelf. Windows uses classic Outlook, while Mac uses Apple Mail." },
   { id: "calculator", label: "Calculator", icon: Calculator, heading: "Undo that last key.",
@@ -110,9 +110,9 @@ function AlertDemo() {
         <div className="flex flex-wrap items-center gap-2">
           <Sun className="size-4 text-amber-300" aria-hidden="true" />
           <span className="text-sm font-semibold">24°C · Clear</span>
-          <span className="ml-auto text-xs font-medium text-emerald-300">AQI 2/5 · Fair</span>
+          <span className="ml-auto text-xs font-medium text-emerald-300">US AQI 42 · Good</span>
         </div>
-        <p className="mb-0 mt-1 text-[11px] text-white/65">Sample OpenWeather alert</p>
+        <p className="mb-0 mt-1 text-[11px] text-white/65">Sample alert · Visual Crossing Weather</p>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <select aria-label="Choose an alert animation" className={styleButton + " [color-scheme:dark]"} value={effect} onChange={(event) => { setEffect(event.target.value as typeof effect); setPlay((n) => n + 1); }}>

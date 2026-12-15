@@ -5,7 +5,7 @@ import { ButtonLink, Kicker } from "@/components/ui/primitives";
 export function WindowsDownload() {
   return (
     <section id="windows" aria-labelledby="windows-title" className="mb-14 scroll-mt-24 rounded-[30px] bg-lavender p-5 sm:p-8">
-      <Kicker>Windows preview {windowsRelease.version}</Kicker>
+      <Kicker>Windows preview {windowsRelease.version} · Build {windowsRelease.build}</Kicker>
       <h2 id="windows-title" className="mb-2 mt-2 flex items-center gap-3 text-balance font-display text-[clamp(25px,3.6vw,36px)] font-semibold tracking-[-.035em]">
         <Monitor className="size-7 flex-none text-accent-deep" strokeWidth={1.8} aria-hidden="true" />
         Download TopShelf for Windows
