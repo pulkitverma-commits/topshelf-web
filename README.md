@@ -32,8 +32,7 @@ Other copy to confirm:
 - **Legal pages** — `src/app/(legal)/privacy` and `src/app/(legal)/terms` contain placeholders.
 - **`siteConfig.url`** — set to the production domain so canonical URLs, Open Graph and the sitemap are right.
 
-Pricing adapts to `offers`: disable `monthly` or `lifetime` and the Monthly/Lifetime switch disappears;
-disable `trial` and the trial card is removed.
+The pricing section shows the upcoming monthly plan and its per-account trial. Preview downloads remain free while checkout is unavailable.
 
 ## Structure
 

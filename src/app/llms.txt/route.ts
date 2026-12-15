@@ -13,7 +13,7 @@ export function GET() {
 
 > ${siteConfig.description}
 
-${siteConfig.name} is a native macOS app by ${siteConfig.company}. It runs on ${siteConfig.requirements.systemRequirementsLabel}. It is free for ${siteConfig.offers.trial.length} with no card and no sign-up, then ${siteConfig.offers.lifetime.price} once (US dollars) for a lifetime licence covering ${siteConfig.offers.licenceDevices}, with ${siteConfig.offers.updateTerms}. There is no subscription. The latest build is version ${siteConfig.release.version} (${siteConfig.release.size}).
+${siteConfig.name} is a native macOS app by ${siteConfig.company}. It runs on ${siteConfig.requirements.systemRequirementsLabel}. The current preview is free. The upcoming account plan includes a ${siteConfig.offers.trial.days}-day trial per account, then ${siteConfig.offers.monthly.price} USD per month. Checkout is coming soon. The latest build is version ${siteConfig.release.version} (${siteConfig.release.size}).
 
 ## Get started
 

@@ -13,7 +13,7 @@ const LINKS = [
   { href: "/#features", label: "Features" },
   { href: windowsRelease.downloadPage, label: "Windows" },
   { href: "/#breaks", label: "Breaks" },
-  { href: "/#new", label: "New in 1.1" },
+  { href: "/#whats-new", label: "What’s new" },
   { href: "/#privacy", label: "Privacy" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQs" },

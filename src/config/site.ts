@@ -30,8 +30,6 @@ export const siteConfig = {
     downloadPage: "/download",
     dmg: latestBuild.file,
     dmgStable: "/downloads/TopShelf-1.0.0.dmg",
-    /** No checkout yet: buying is the same free download until a payment link exists. */
-    buy: latestBuild.file,
     support: "/support",
     privacy: "/privacy",
     terms: "/terms",
@@ -52,13 +50,10 @@ export const siteConfig = {
     systemRequirementsLabel: "macOS 14 Sonoma or later · Apple silicon & Intel",
   },
 
-  /** Purchase options. Disable any that are not offered; the UI adapts. */
+  /** Pricing for the account-based plan. The current download is a free preview. */
   offers: {
-    trial: { enabled: true, length: "14 days", days: 14 },
-    monthly: { enabled: false, price: "" },
-    lifetime: { enabled: true, price: "$9.99", amount: 9.99, currency: "USD" },
-    licenceDevices: "2 Macs",
-    updateTerms: "every 1.x update, free",
+    trial: { length: "3 days", days: 3 },
+    monthly: { price: "$0.50", amount: 0.50, currency: "USD" },
   },
 
   /** Feature flags for the marketing site. */
@@ -74,3 +69,5 @@ export const siteConfig = {
 } as const;
 
 export type SiteConfig = typeof siteConfig;
+
+export const planSummary = `${siteConfig.offers.trial.days}-day free trial per account, then ${siteConfig.offers.monthly.price}/month`;

@@ -4,7 +4,7 @@ import { PageHead, Prose, Subpage } from "@/components/site/subpage";
 
 export const metadata: Metadata = {
   title: "Terms of use and licence",
-  description: `Terms for TopShelf for Mac: a ${siteConfig.offers.trial.length} free trial, then a ${siteConfig.offers.lifetime.price} lifetime licence for ${siteConfig.offers.licenceDevices} with ${siteConfig.offers.updateTerms}.`,
+  description: "Terms for the TopShelf desktop preview and the upcoming account plan.",
   alternates: { canonical: "/terms" },
 };
 
@@ -12,18 +12,13 @@ export default function TermsPage() {
   const { offers, company, email } = siteConfig;
   return (
     <Subpage crumbs={[{ name: "Terms", path: "/terms" }]}>
-      <PageHead kicker="Last updated 6 November 2026" title={<>Terms &amp; <b>licence.</b></>} lead={`These terms are an agreement between you and ${company} for the TopShelf app for Mac and this website. By downloading or using TopShelf, you agree to them.`} />
+      <PageHead kicker="Last updated 15 December 2026" title={<>Terms &amp; <b>licence.</b></>} lead={`These terms are an agreement between you and ${company} for the TopShelf desktop app and this website. By downloading or using TopShelf, you agree to them.`} />
       <Prose>
-        <h2>1. Free trial</h2>
-        <p>You can use every feature of TopShelf free for {offers.trial.length}. No payment details or account are needed for the trial.</p>
+        <h2>1. Preview access</h2>
+        <p>The current desktop preview is available as a free download. Some features require a separate account with their provider.</p>
 
-        <h2>2. Lifetime licence</h2>
-        <ul>
-          <li>Price: {offers.lifetime.price} (US dollars), paid once. There is no subscription.</li>
-          <li>One licence lets you use TopShelf on {offers.licenceDevices} that you own or control.</li>
-          <li>Updates: {offers.updateTerms}. A later major version may be offered separately.</li>
-          <li>The licence is personal to you and may not be resold, shared beyond the Macs above, or transferred without our written permission.</li>
-        </ul>
+        <h2>2. Upcoming monthly plan</h2>
+        <p>The planned price is {offers.monthly.price} USD per month after a {offers.trial.days}-day free trial, available once per account. Checkout is coming soon.</p>
 
         <h2>3. Preview releases</h2>
         <p>Builds labelled &ldquo;preview&rdquo; are early versions. They may contain bugs or change before the final release.</p>

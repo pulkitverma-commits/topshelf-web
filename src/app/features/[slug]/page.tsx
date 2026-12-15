@@ -52,12 +52,12 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
       q: `Is ${p.label} included in the free trial?`,
       a: p.development ? `${p.label} is available in development builds. You can try its browser demo above.`
         : p.upcoming
-        ? `${p.label} arrives in the next update. Everything in the current build is yours to try free for ${siteConfig.offers.trial.length}, with no card and no sign-up.`
-        : `Yes. Every TopShelf feature, ${p.label} included, is free for ${siteConfig.offers.trial.length} with no card and no sign-up.`,
+        ? `${p.label} arrives in the next update. You can download the current preview for free.`
+        : `Yes. ${p.label} is included in the free preview.`,
     },
     {
       q: "What does TopShelf cost?",
-      a: `${siteConfig.offers.lifetime.price} once after the trial (US dollars). One licence covers ${siteConfig.offers.licenceDevices}, with ${siteConfig.offers.updateTerms}. No subscription.`,
+      a: "The preview is free. The upcoming monthly plan is US$0.50 after a three-day trial per account.",
     },
     {
       q: "Which Macs does it run on?",
@@ -95,7 +95,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
           </DownloadButton>
           <span className="text-sm text-muted">
             {p.upcoming ? `${p.label} arrives in the next update. ` : ""}
-            Free for {siteConfig.offers.trial.length}, then {siteConfig.offers.lifetime.price} once
+            Free preview
           </span>
         </div>}
       </PageHead>

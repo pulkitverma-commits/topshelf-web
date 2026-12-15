@@ -5,7 +5,7 @@ import { FAQS } from "@/lib/demo-data";
 
 export const metadata: Metadata = {
   title: "TopShelf FAQ: pricing, privacy, install and features",
-  description: `Answers about TopShelf for Mac: ${siteConfig.offers.lifetime.price} once after a ${siteConfig.offers.trial.length} free trial, macOS ${siteConfig.requirements.minMacOS}+, privacy, break reminders, music, Inbox and more.`,
+  description: `Answers about TopShelf for Mac: the free preview and upcoming monthly plan, macOS ${siteConfig.requirements.minMacOS}+, privacy, break reminders, music, Inbox and more.`,
   alternates: { canonical: "/faq" },
 };
 

@@ -19,7 +19,7 @@ const PRINCIPLES = [
   { Icon: Lock, h: "Private by design", p: "OnePeek encrypts in your browser and deletes what it delivered; TopShelf keeps anything that touches your data off until you switch it on." },
   { Icon: Monitor, h: "Native where it matters", p: "TopShelf is a native macOS app for Apple silicon and Intel; our web products run in any modern browser, with nothing to install." },
   { Icon: Feather, h: "Calm, not noisy", p: "Software that does its job and gets out of the way, from a quiet bar at the top of the Mac to a share link that disappears once it’s read." },
-  { Icon: Scale, h: "Fair to use", p: `TopShelf is free for ${siteConfig.offers.trial.length}, then ${siteConfig.offers.lifetime.price} once; Sociomatix has a free plan. No dark patterns, no surprise charges.` },
+  { Icon: Scale, h: "Fair to use", p: "TopShelf has a free preview for Mac and Windows. Sociomatix has a free plan." },
 ];
 
 /** The one contact address for the whole site (siteConfig.email). */

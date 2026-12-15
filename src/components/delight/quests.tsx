@@ -76,7 +76,7 @@ export function HeroQuests({ open, show, stage }: { open: boolean; show: (tab?: 
             <span className="-rotate-2 font-hand text-[26px] leading-none">that&apos;s the whole idea. calm, and right there.</span>
             <Magnetic className="ml-auto">
               <DownloadButton size="sm">
-                <Download className="size-4" aria-hidden="true" /> Get it free for {siteConfig.offers.trial.length}
+                <Download className="size-4" aria-hidden="true" /> Download the free preview
               </DownloadButton>
             </Magnetic>
           </motion.div>

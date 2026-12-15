@@ -20,9 +20,13 @@ export default function ChangelogPage() {
         <h2 id="windows-release-title" className="m-0 font-display text-2xl font-semibold">
           Windows preview {windowsRelease.version}
         </h2>
-        <p className="mb-3 mt-2 max-w-[50rem] text-[15.5px] text-muted">
-          The island opens and closes more smoothly, and a countdown shows when it will collapse after use. Themes now change the whole island, including its background and controls. Check for newer versions under Settings → Updates.
-        </p>
+        <ul className="mb-4 mt-3 max-w-[50rem] space-y-1.5 pl-5 text-[15.5px] text-muted">
+          <li>Search TopShelf apps, files, people and actions from Home. Scroll a 3×3 grid of square Shelf tiles with device batteries in the middle and four pinned shortcuts on the right.</li>
+          <li>Find online people with Community, exchange items, or open a one-to-one OnePeek chat inside the island.</li>
+          <li>Preview ten alert animations. Set up six-hour weather and AQI alerts with a free OpenWeather key.</li>
+          <li>Open recent Outlook messages inline, undo calculator keystrokes, and keep up to 500 calculations.</li>
+          <li>Copy again directly from Shelf tiles, magnify icons on hover and rotate through supported battery readings.</li>
+        </ul>
         <a href={windowsRelease.downloadPage} className="font-semibold text-accent-deep underline underline-offset-4">
           Download the Windows preview
         </a>

@@ -140,7 +140,7 @@ export const THEMES_PAGE = {
     { h: "Midnight", p: "A deep blue-black for late evenings and dark wallpapers." },
     { h: "Neon", p: "A glowing outline in the colour you choose from the Neon picker." },
     { h: "Luxe Gold", p: "A warm gold edge on black." },
-    { h: "Pin what you use", p: "Pin up to eight modules to the tab bar. Everything else lives in All, a grid of colourful tiles with one-tap quick actions." },
+    { h: "Pin what you use", p: "Pin up to four shortcuts beside the Shelf. Open All Apps to find the full collection and Actions." },
   ],
 };
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { planSummary, siteConfig } from "@/config/site";
 import { windowsRelease } from "@/config/windows-release";
 import { JsonLd, PageHead, Subpage } from "@/components/site/subpage";
 import { DownloadButton } from "@/components/delight/download";
@@ -24,8 +24,8 @@ export default function DownloadPage() {
     ["Version", `${siteConfig.release.version} (build ${siteConfig.release.build})`],
     ["Size", `${siteConfig.release.size} disk image`],
     ["Requires", siteConfig.requirements.systemRequirementsLabel],
-    ["Price", `Free for ${siteConfig.offers.trial.length}, then ${siteConfig.offers.lifetime.price} once (US dollars)`],
-    ["Licence", `${siteConfig.offers.licenceDevices} · ${siteConfig.offers.updateTerms}`],
+    ["Price", "Free preview"],
+    ["Monthly plan", "Coming soon · " + planSummary],
     ["SHA-256", siteConfig.release.sha256],
   ];
   return (

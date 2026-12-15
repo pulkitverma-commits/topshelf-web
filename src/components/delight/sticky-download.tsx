@@ -28,7 +28,7 @@ export function StickyDownload() {
         >
           <span className="whitespace-nowrap text-[14px]">
             <b className="font-display font-semibold">TopShelf {siteConfig.release.version}</b>
-            <span className="text-muted"> · free for {siteConfig.offers.trial.length}</span>
+            <span className="text-muted"> · free preview</span>
           </span>
           <DownloadButton size="sm" />
           <button type="button" onClick={() => setClosed(true)} aria-label="Hide download bar" className="grid size-9 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink">

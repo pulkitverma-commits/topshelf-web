@@ -95,7 +95,7 @@ export function InstallSheet({ onStart }: { onStart?: (el: HTMLElement | null) =
             ))}
           </ol>
           <p className="m-0 mt-4 text-[12.5px] text-white/55">
-            Free for {siteConfig.offers.trial.length}, then {siteConfig.offers.lifetime.price} once.{" "}
+            The current preview is free.{" "}
             <a href="/download#install" className="text-white underline underline-offset-4">
               Install help
             </a>

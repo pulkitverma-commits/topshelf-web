@@ -287,19 +287,15 @@ export const FAQS: Faq[] = [
   },
   {
     q: "How much does TopShelf cost?",
-    a: `${siteConfig.offers.lifetime.price} (US dollars), once. There's no subscription: one lifetime licence covers ${siteConfig.offers.licenceDevices} and includes ${siteConfig.offers.updateTerms}.`,
+    a: `The current preview is free. The upcoming monthly plan is ${siteConfig.offers.monthly.price} USD per month after a ${siteConfig.offers.trial.days}-day trial per account.`,
   },
   {
     q: "Is there a free trial?",
-    a: `Yes. Try every feature free for ${siteConfig.offers.trial.length}, with no card and no sign-up. Keep it afterwards for ${siteConfig.offers.lifetime.price}, once.`,
+    a: `With the upcoming account plan, each account gets a ${siteConfig.offers.trial.days}-day free trial. Until checkout opens, you can download the free preview.`,
   },
   {
-    q: "How many Macs can I use it on?",
-    a: `One licence covers ${siteConfig.offers.licenceDevices}.`,
-  },
-  {
-    q: "Are updates included?",
-    a: "Yes: every 1.x update is free with your licence.",
+    q: "Can I subscribe now?",
+    a: "Checkout is coming soon. The preview is available as a free download."
   },
   {
     q: "What's the keyboard shortcut to open TopShelf?",

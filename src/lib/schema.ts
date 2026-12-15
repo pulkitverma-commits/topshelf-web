@@ -21,9 +21,9 @@ export function softwareApplication() {
     publisher: organization(),
     offers: {
       "@type": "Offer",
-      price: siteConfig.offers.lifetime.amount.toFixed(2),
-      priceCurrency: siteConfig.offers.lifetime.currency,
-      description: `Lifetime licence for ${siteConfig.offers.licenceDevices}, after a ${siteConfig.offers.trial.length} free trial`,
+      price: "0.00",
+      priceCurrency: siteConfig.offers.monthly.currency,
+      description: "Free preview download",
       url: `${siteConfig.url}/download`,
     },
   };

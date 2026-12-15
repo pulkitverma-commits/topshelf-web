@@ -24,7 +24,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           <div style={{ fontSize: 28, color: "#6B6B6B", textTransform: "uppercase", letterSpacing: 2 }}>{`${p?.label ?? "Feature"} for Mac`}</div>
           <div style={{ fontSize: 68, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>{p?.title ?? "TopShelf"}</div>
         </div>
-        <div style={{ fontSize: 28, color: "#6B6B6B" }}>{`Free for ${siteConfig.offers.trial.length} · then ${siteConfig.offers.lifetime.price} once · macOS 14 or later`}</div>
+        <div style={{ fontSize: 28, color: "#6B6B6B" }}>{`Free preview · macOS 14 or later`}</div>
       </div>
     ),
     size,

@@ -797,3 +797,14 @@
   38% { opacity: .94; }
   to { transform: scale(1.25) rotate(9deg); opacity: 0; }
 }
+
+.demo-alert-glow { background: linear-gradient(100deg, #59459c, #4e9e92, #bc6e9d); }
+.demo-alert-glow[data-demo-effect="Comet"] { background: linear-gradient(110deg, transparent 15%, #a5c6ff 50%, #eff7ff 56%, transparent 62%); }
+.demo-alert-glow[data-demo-effect="Ripple"] { background: repeating-radial-gradient(ellipse at center, #91aeff 1px, transparent 3px 11px); }
+.demo-alert-glow[data-demo-effect="Prism"] { background: repeating-linear-gradient(120deg, #9d7cff 0 8px, #e68cbf 8px 16px, #79decb 16px 24px, transparent 24px 44px); }
+.demo-alert-glow[data-demo-effect="Radar"] { background: conic-gradient(from 25deg, #38517a 15%, transparent 30%, #64dfae 34%, transparent 38%); }
+.demo-alert-glow[data-demo-effect="Fireworks"] { background: radial-gradient(ellipse at 22% 40%, #f1c687 0 3%, transparent 26%), radial-gradient(ellipse at 72% 65%, #fc96d4 0 4%, transparent 25%); }
+.demo-alert-glow[data-demo-effect="Orbit"] { background: radial-gradient(circle at 19% 28%, #eeb8ff 0 3%, transparent 6%), radial-gradient(circle at 80% 64%, #adf7df 0 4%, transparent 7%); }
+.demo-alert-glow[data-demo-effect="Shutter"] { background: linear-gradient(90deg, #6986e8 49%, transparent 49% 51%, #be8bda 51%); }
+.demo-alert-glow[data-demo-effect="Spotlight"] { background: radial-gradient(ellipse at 55% 0%, #ffed9a 1%, transparent 68%); }
+.demo-alert-glow[data-demo-effect="Circuit"] { background: repeating-linear-gradient(0deg, transparent 0 4px, #63d9bd 4px 5px, transparent 5px 8px); }
