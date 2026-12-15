@@ -207,8 +207,8 @@ export function Footer() {
       links: [
         { href: "/features", label: "Features" },
         { href: "/apps", label: "TopShelf Apps" },
-        { href: "/#tour", label: "Product tour" },
-        { href: "/features/break-reminders", label: "Break reminders" },
+        { href: "/#tour", label: "Tour" },
+        { href: "/#breaks", label: "Breaks" },
         { href: "/features/send-securely", label: "Send Securely" },
         { href: "/features/sense", label: "Sense" },
         { href: "/changelog", label: "What's new" },

@@ -120,3 +120,14 @@ export const featuredApps = [
   { id: "stripe", line: "Keep tabs on payments" },
   { id: "claude", line: "Work with selected text" },
 ] as const;
+
+export const appPrice = {
+  amount: 19,
+  currency: "USD",
+} as const;
+
+export const appPriceLabel = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: appPrice.currency,
+  maximumFractionDigits: 0,
+}).format(appPrice.amount);

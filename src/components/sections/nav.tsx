@@ -10,15 +10,12 @@ import { DownloadButton } from "@/components/delight/download";
 import { cn, easeOut } from "@/lib/utils";
 
 const LINKS = [
-  { href: "/#tour", label: "Tour" },
   { href: "/#features", label: "Features" },
   { href: "/apps", label: "TopShelf Apps" },
   { href: windowsRelease.downloadPage, label: "Windows" },
-  { href: "/#breaks", label: "Breaks" },
   { href: "/#whats-new", label: "What’s new" },
-  { href: "/#privacy", label: "Privacy" },
+  { href: "/#privacy", label: "Security" },
   { href: "/#pricing", label: "Pricing" },
-  { href: "/#faq", label: "FAQs" },
 ];
 
 export function Nav() {
@@ -44,7 +41,7 @@ export function Nav() {
         <a href="/" aria-label="TopShelf home" className="text-ink">
           <Logo />
         </a>
-        <nav aria-label="Primary" className="hidden items-center gap-4 xl:gap-5 text-[15px] text-[#3a3a3a] min-[1120px]:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-4 xl:gap-5 text-[15px] text-[#3a3a3a] min-[1000px]:flex">
           {LINKS.map((l) => (
             <a
               key={l.href}
@@ -64,7 +61,7 @@ export function Nav() {
           </DownloadButton>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full min-[1120px]:hidden"
+            className="grid size-11 place-items-center rounded-full min-[1000px]:hidden"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
@@ -83,7 +80,7 @@ export function Nav() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: easeOut }}
-            className="overflow-hidden min-[1120px]:hidden"
+            className="overflow-hidden min-[1000px]:hidden"
           >
             <ul className="m-0 flex list-none flex-col px-4 pb-4 pt-1">
               {LINKS.map((l) => (

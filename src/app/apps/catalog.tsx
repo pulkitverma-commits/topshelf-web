@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
-  BriefcaseBusiness, CodeXml, Compass, FolderOpen, LayoutGrid, MessageCircle,
-  ReceiptText, Search, ShoppingBag, Sparkles, Wallet, X, Zap,
+  ArrowUpRight, BriefcaseBusiness, CodeXml, Compass, FolderOpen, LayoutGrid, MessageCircle,
+  Search, ShoppingBag, Sparkles, Wallet, X, Zap,
 } from "lucide-react";
-import { appCategories, appIdeas, featuredApps, type AppCategory } from "@/config/app-catalog";
+import { appCategories, appIdeas, appPriceLabel, featuredApps, type AppCategory } from "@/config/app-catalog";
+import { AppLogo } from "./app-logo";
 
 const categoryIcons = {
   productivity: BriefcaseBusiness, intelligence: Sparkles, finance: Wallet, commerce: ShoppingBag,
@@ -15,27 +17,21 @@ const categoryIcons = {
 const showcase = {
   "zoho-books": {
     name: "Zoho Books",
-    Icon: ReceiptText,
-    color: "#ffcaaa",
     actions: ["Overdue invoices", "Payment status", "Draft invoice"],
   },
   stripe: {
     name: "Stripe",
-    Icon: Wallet,
-    color: "#c6bcff",
     actions: ["Recent payments", "Payout activity", "Open disputes"],
   },
   claude: {
     name: "Claude",
-    Icon: Sparkles,
-    color: "#ffc1ae",
     actions: ["Summarize selection", "Compare drafts", "Extract actions"],
   },
 };
 
 export function AppShowcase() {
   const [selected, setSelected] = useState<(typeof featuredApps)[number]["id"]>("zoho-books");
-  const { Icon, name, color, actions } = showcase[selected];
+  const { name, actions } = showcase[selected];
 
   return (
     <div className="min-w-0">
@@ -48,13 +44,16 @@ export function AppShowcase() {
         </div>
         <div key={selected} className="mt-4 rounded-2xl border border-white/10 bg-[#222131] p-4 motion-safe:animate-[app-preview-enter_.24s_ease-out]">
           <div className="flex items-center gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-white/6" style={{ color }}>
-              <Icon size={23} strokeWidth={1.75} aria-hidden="true" />
+            <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-white">
+              <AppLogo id={selected} size={32} />
             </span>
             <div>
               <h2 className="m-0 font-display text-lg font-semibold">{name}</h2>
               <p className="m-0 text-[13px] text-[#bab3cb]">{featuredApps.find((app) => app.id === selected)?.line}</p>
             </div>
+            <Link href={`/apps/${selected}`} prefetch={false} aria-label={`View ${name} details`} className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl px-2 text-[13px] text-[#ddd9eb] hover:bg-white/10 hover:text-white">
+              Details <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
           </div>
           <ul className="m-0 mt-4 flex list-none flex-wrap gap-1.5 p-0">
             {actions.map((action) => (
@@ -99,7 +98,7 @@ export function AppCatalog() {
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <h2 id="catalog-heading" className="m-0 font-display text-[clamp(28px,4vw,46px)] font-semibold leading-none tracking-[-.045em]">Explore the catalog</h2>
-          <p className="m-0 mt-2.5 text-[15px] text-muted">Preview ideas for future releases. Purchasing and installation are coming later.</p>
+          <p className="m-0 mt-2.5 text-[15px] text-muted">Planned add-ons are {appPriceLabel} USD each as a one-time purchase at launch.</p>
         </div>
         <div className="flex min-h-12 w-full items-center gap-2 rounded-2xl border border-line bg-white px-3.5 text-muted focus-within:border-accent sm:w-[290px]">
           <Search size={19} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
@@ -150,20 +149,23 @@ export function AppCatalog() {
                 {group.name}
               </h3>
               <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-                {group.apps.map((app) => {
-                  const AppIcon = app.id === "zoho-books" || app.id === "stripe" || app.id === "claude" ? showcase[app.id].Icon : Icon;
-                  return (
-                    <li key={app.id} className="group relative flex items-start gap-3.5 rounded-[20px] border border-line bg-white p-4 transition-[border-color,transform,box-shadow] hover:border-line-strong hover:shadow-[0_12px_24px_-18px_#3f394f] motion-safe:hover:-translate-y-0.5">
-                      <span className="grid size-11 shrink-0 place-items-center rounded-[13px]" style={{ background: group.fill, color: group.ink }}>
-                        <AppIcon size={21} strokeWidth={1.8} aria-hidden="true" />
+                {group.apps.map((app) => (
+                  <li key={app.id}>
+                    <Link href={`/apps/${app.id}`} prefetch={false} className="group flex h-full items-start gap-3.5 rounded-[20px] border border-line bg-white p-4 transition-[border-color,transform,box-shadow] hover:border-line-strong hover:shadow-[0_12px_24px_-18px_#3f394f] motion-safe:hover:-translate-y-0.5">
+                      <span className="grid size-12 shrink-0 place-items-center rounded-[14px] border border-line bg-white">
+                        <AppLogo id={app.id} size={34} />
                       </span>
-                      <div className="min-w-0">
-                        <h4 className="m-0 font-display text-[17px] font-semibold leading-tight">{app.name}</h4>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="m-0 font-display text-[17px] font-semibold leading-tight">{app.name}</h4>
+                          <span className="shrink-0 text-[15px] font-semibold text-[#28233f]">{appPriceLabel}</span>
+                        </div>
                         <p className="m-0 mt-1 text-[14px] leading-snug text-[#55515d]">{app.description}</p>
                       </div>
-                    </li>
-                  );
-                })}
+                      <ArrowUpRight size={15} className="mt-0.5 shrink-0 text-muted transition-colors group-hover:text-accent-deep" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </section>
           );
