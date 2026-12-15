@@ -114,6 +114,7 @@ export async function liveState(user: User, actor: Principal, session: string, s
     people: online.rows.map((person) => ({ ...person, avatar_jpeg: person.avatar_jpeg?.replace(/\s/g, "") ?? null })),
     incoming: inbox.rows.map((row) => ({
       id: row.id, kind: row.payload_type, sender: row.sender_username, sender_name: row.sender_display_name,
+      created_at_ms: row.created_at.getTime(),
       payload: decrypt(row, row).data,
     })),
   };

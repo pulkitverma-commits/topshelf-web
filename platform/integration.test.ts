@@ -173,7 +173,9 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
       assert.deepEqual((await search("test-bob@example.test")).data.people, []);
       const message = { id: randomUUID(), recipient: "community_bob", kind: "chat", payload: { text: "Hello Bob" } };
       assert.equal((await call(alice, "POST", "/live/deliveries", message, undefined, undefined, left)).status, 204);
-      assert.equal((await call(bob, "GET", "/live/state", undefined, undefined, undefined, right)).data.incoming[0].payload.text, "Hello Bob");
+      const receivedMessage = (await call(bob, "GET", "/live/state", undefined, undefined, undefined, right)).data.incoming[0];
+      assert.equal(receivedMessage.payload.text, "Hello Bob");
+      assert.ok(Number.isSafeInteger(receivedMessage.created_at_ms) && Math.abs(Date.now() - receivedMessage.created_at_ms) < 60_000);
       const reply = { id: randomUUID(), recipient: "community_alice", kind: "chat", payload: { text: "Hello Alice" } };
       assert.equal((await call(bob, "POST", "/live/deliveries", reply, undefined, undefined, right)).status, 204);
       assert.equal((await call(alice, "GET", "/live/state", undefined, undefined, undefined, left)).data.incoming[0].payload.text, "Hello Alice");
