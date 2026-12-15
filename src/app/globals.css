@@ -55,6 +55,9 @@
 }
 
 @layer base {
+  :root {
+    --logo-gradient: linear-gradient(100deg, #3dd1ff 0%, #5478ff 28%, #9e5cff 54%, #ff54cc 78%, #ff9e66 100%);
+  }
   html {
     scroll-behavior: smooth;
     overflow-x: clip;
@@ -714,7 +717,6 @@
 /* Buttons in the TopShelf logo gradient (cyan → blue → violet → pink → amber, as in the mark). */
 @layer components {
   .btn-logo {
-    --logo-gradient: linear-gradient(100deg, #3dd1ff 0%, #5478ff 28%, #9e5cff 54%, #ff54cc 78%, #ff9e66 100%);
     background-image: var(--logo-gradient);
     color: #fff;
     font-weight: 600;
@@ -731,7 +733,6 @@
 
   /* Secondary: the same gradient as a ring, so a primary and a secondary button still read as a pair. */
   .btn-logo-outline {
-    --logo-gradient: linear-gradient(100deg, #3dd1ff 0%, #5478ff 28%, #9e5cff 54%, #ff54cc 78%, #ff9e66 100%);
     border: 1.5px solid transparent;
     background: linear-gradient(#fff, #fff) padding-box, var(--logo-gradient) border-box;
     color: var(--color-ink, #171717);
