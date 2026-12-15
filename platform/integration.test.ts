@@ -22,6 +22,7 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
   assert.equal(schemaExists.rows[0].present, null, "Use a fresh database for each test run");
   await admin.query(await readFile(new URL("./schema.sql", import.meta.url), "utf8"));
   await admin.query(await readFile(new URL("./live.sql", import.meta.url), "utf8"));
+  await admin.query(await readFile(new URL("./live-maintenance.sql", import.meta.url), "utf8"));
   const password = randomBytes(20).toString("hex");
   await admin.query("CREATE ROLE topshelf_platform_api NOLOGIN");
   await admin.query("CREATE ROLE topshelf_platform_test_user LOGIN PASSWORD '" + password + "'");
@@ -106,7 +107,12 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
     process.env.TOPSHELF_COMMUNITY_REFRESH_KEY = randomBytes(32).toString("base64");
     process.env.TOPSHELF_GOOGLE_DESKTOP_CLIENT_SECRET = "test-google-client-secret";
     process.env.TOPSHELF_COMMUNITY_APP_ID = deviceApp;
+    const unready = await call("", "GET", "/live/ready");
+    assert.equal(unready.status, 503);
+    assert.equal(unready.data.error, "platform_unavailable");
     await admin.query("INSERT INTO topshelf_platform.apps (id, oidc_client_id) VALUES ($1, $2)", [deviceApp, googleClientId]);
+    assert.equal((await call("", "GET", "/live/ready")).status, 204);
+    assert.equal((await call("", "POST", "/live/ready")).status, 405);
     const payload = (grant: Record<string, string>) => new Request("https://gettopshelf.co/api/platform/v1/auth/google/token", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...grant, client_id: googleClientId }),
@@ -156,9 +162,32 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
       const reply = { id: randomUUID(), recipient: "community_alice", kind: "chat", payload: { text: "Hello Alice" } };
       assert.equal((await call(bob, "POST", "/live/deliveries", reply, undefined, undefined, right)).status, 204);
       assert.equal((await call(alice, "GET", "/live/state", undefined, undefined, undefined, left)).data.incoming[0].payload.text, "Hello Alice");
+
+      const clipboard = { id: randomUUID(), recipient: "community_bob", kind: "clipboard", payload: { text: "Clipboard test" } };
+      const file = { id: randomUUID(), recipient: "community_bob", kind: "file", payload: {
+        name: "community-test.txt", bytes: Buffer.from("Test file contents").toString("base64"),
+      } };
+      for (const item of [clipboard, file]) {
+        assert.equal((await call(alice, "POST", "/live/deliveries", item, undefined, undefined, left)).status, 204);
+      }
+      const received = (await call(bob, "GET", "/live/state", undefined, undefined, undefined, right)).data.incoming;
+      assert.deepEqual(received.find((item: { id: string }) => item.id === clipboard.id)?.payload, clipboard.payload);
+      assert.deepEqual(received.find((item: { id: string }) => item.id === file.id)?.payload, file.payload);
+      assert.equal((await call(bob, "POST", `/live/deliveries/${file.id}/ack`, undefined, undefined, undefined, right)).status, 204);
+      const sealed = await admin.query("SELECT octet_length(encrypted_payload) AS remaining FROM topshelf_platform.live_deliveries WHERE id = $1", [file.id]);
+      assert.equal(sealed.rows[0].remaining, 0);
+
       assert.equal((await call(bob, "DELETE", "/live/presence", undefined, undefined, undefined, right)).status, 204);
       assert.equal((await call(alice, "POST", "/live/deliveries", { ...message, id: randomUUID() },
         undefined, undefined, left)).data.error, "recipient_offline");
+
+      await assert.rejects(db().query("SELECT topshelf_platform.purge_expired_live_rows()"), { code: "42501" });
+      await admin.query("UPDATE topshelf_platform.live_presence SET expires_at = now() - interval '1 second' WHERE session_id = $1", [left]);
+      await admin.query("UPDATE topshelf_platform.live_deliveries SET expires_at = now() - interval '1 second' WHERE id = $1", [message.id]);
+      await admin.query("SELECT topshelf_platform.purge_expired_live_rows()");
+      assert.equal((await admin.query("SELECT 1 FROM topshelf_platform.live_presence WHERE session_id = $1", [left])).rowCount, 0);
+      assert.equal((await admin.query("SELECT 1 FROM topshelf_platform.live_deliveries WHERE id = $1", [message.id])).rowCount, 0);
+      assert.equal((await admin.query("SELECT 1 FROM topshelf_platform.live_deliveries WHERE id = $1", [reply.id])).rowCount, 1);
     } finally {
       process.env.TOPSHELF_COMMUNITY_APP_ID = "desk";
     }

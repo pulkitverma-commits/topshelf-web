@@ -89,7 +89,11 @@ export function canonicalJson(value: unknown, depth = 0): string {
   return invalid();
 }
 
-export function fingerprint(canonicalRequest: string, keyId = keys().active) {
+export function activeTransferKeyId() {
+  return keys().active;
+}
+
+export function fingerprint(canonicalRequest: string, keyId = activeTransferKeyId()) {
   const derived = Buffer.from(hkdfSync("sha256", key(keyId), "", "topshelf-platform-idempotency-v1", 32));
   return createHmac("sha256", derived).update(canonicalRequest).digest();
 }
@@ -99,7 +103,7 @@ export function sameFingerprint(stored: Buffer, canonicalRequest: string, keyId:
 }
 
 export function encrypt(binding: Binding, envelope: Envelope): SealedPayload {
-  const id = keys().active;
+  const id = activeTransferKeyId();
   const plaintext = Buffer.from(canonicalJson(envelope));
   if (plaintext.length > MAX_TRANSFER_BYTES) throw new ApiError(413, "payload_too_large");
   const nonce = randomBytes(12);

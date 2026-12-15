@@ -1,6 +1,7 @@
 import { putUsername, username } from "./accounts";
 import { canonicalJson, decrypt, encrypt, fingerprint, sameFingerprint, type LiveBinding, type SealedPayload } from "./crypto";
 import { db, transaction } from "./db";
+import { communityAppId } from "./google-community";
 import { ApiError, invalid, matching } from "./http";
 import type { Principal, User } from "./identity";
 import { consumeRateLimit } from "./transfers";
@@ -12,7 +13,7 @@ const presenceTime = "interval '18 seconds'";
 const expires = "clock_timestamp() + " + presenceTime;
 
 export function liveSession(request: Request, actor: Principal) {
-  if (actor.app !== (process.env.TOPSHELF_COMMUNITY_APP_ID ?? "topshelf-mac")) throw new ApiError(403, "live_app_required");
+  if (actor.app !== communityAppId()) throw new ApiError(403, "live_app_required");
   return matching(request.headers.get("x-topshelf-session"), uuid).toLowerCase();
 }
 

@@ -2,6 +2,8 @@ import {
   CompactEncrypt, SignJWT, compactDecrypt, createRemoteJWKSet, importJWK, jwtVerify,
   type JWK,
 } from "jose";
+import { activeTransferKeyId } from "./crypto";
+import { db } from "./db";
 import { ApiError, invalid, json, objectBody } from "./http";
 
 export const communityIssuer = "https://gettopshelf.co/api/platform/v1/auth/google";
@@ -16,6 +18,10 @@ const refreshType = "topshelf-community-refresh+jwe";
 
 export function googleCommunityClientId() {
   return process.env.TOPSHELF_GOOGLE_DESKTOP_CLIENT_ID?.trim() || defaultClientId;
+}
+
+export function communityAppId() {
+  return process.env.TOPSHELF_COMMUNITY_APP_ID ?? "topshelf-mac";
 }
 
 async function loadKeys(signingJwk: string, encodedRefreshKey: string) {
@@ -41,6 +47,25 @@ function keys() {
     storedKeys = loadKeys(signing, refresh);
   }
   return storedKeys;
+}
+
+export async function requireCommunitySignInReady() {
+  try {
+    const secret = process.env.TOPSHELF_GOOGLE_DESKTOP_CLIENT_SECRET?.trim();
+    if (!secret) throw new Error("Missing Community OAuth configuration");
+    await keys();
+    activeTransferKeyId();
+    const result = await db().query(
+      "SELECT id FROM topshelf_platform.apps WHERE id = $1 AND oidc_client_id = $2 AND active " +
+      "AND to_regclass('topshelf_platform.live_presence') IS NOT NULL " +
+      "AND to_regclass('topshelf_platform.live_deliveries') IS NOT NULL",
+      [communityAppId(), googleCommunityClientId()],
+    );
+    if (!result.rowCount) throw new Error("Community database is not initialized");
+    return secret;
+  } catch {
+    throw new ApiError(503, "platform_unavailable", { "Retry-After": "15" });
+  }
 }
 
 function safeCredential(value: unknown): value is string {
@@ -149,10 +174,8 @@ async function writeRefresh(session: RefreshSession) {
 export async function exchangeCommunityToken(request: Request, provider: Provider = google): Promise<Response> {
   const body = await objectBody(request, 12_288);
   const clientId = googleCommunityClientId();
-  const secret = process.env.TOPSHELF_GOOGLE_DESKTOP_CLIENT_SECRET?.trim();
-  if (!secret) throw new ApiError(503, "platform_unavailable");
   if (body.client_id !== clientId) return invalid();
-  const fields = new URLSearchParams({ client_id: clientId, client_secret: secret });
+  const fields = new URLSearchParams({ client_id: clientId });
   let subject: string;
   let refreshToken: string | undefined;
   if (body.grant_type === "authorization_code") {
@@ -162,11 +185,11 @@ export async function exchangeCommunityToken(request: Request, provider: Provide
         !safeCredential(body.code) || typeof body.code_verifier !== "string" ||
         !/^[A-Za-z0-9._~-]{43,128}$/.test(body.code_verifier) ||
         typeof body.nonce !== "string" || !/^[A-Za-z0-9_-]{32,128}$/.test(body.nonce)) return invalid();
-    await keys();
     fields.set("grant_type", "authorization_code");
     fields.set("redirect_uri", body.redirect_uri);
     fields.set("code", body.code);
     fields.set("code_verifier", body.code_verifier);
+    fields.set("client_secret", await requireCommunitySignInReady());
     const reply = await provider.exchange(fields);
     subject = await provider.identify(reply, body.nonce);
     if (safeCredential(reply.refresh_token)) {
@@ -178,6 +201,7 @@ export async function exchangeCommunityToken(request: Request, provider: Provide
     const session = await readRefresh(body.refresh_token);
     fields.set("grant_type", "refresh_token");
     fields.set("refresh_token", session.token);
+    fields.set("client_secret", await requireCommunitySignInReady());
     const reply = await provider.exchange(fields);
     if (!safeCredential(reply.access_token)) throw new ApiError(502, "google_unavailable");
     subject = await provider.identifyRefreshed(reply.access_token);
