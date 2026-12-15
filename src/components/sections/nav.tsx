@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { Download, Menu, X } from "lucide-react";
 import { windowsRelease } from "@/config/windows-release";
@@ -11,6 +12,7 @@ import { cn, easeOut } from "@/lib/utils";
 const LINKS = [
   { href: "/#tour", label: "Tour" },
   { href: "/#features", label: "Features" },
+  { href: "/apps", label: "TopShelf Apps" },
   { href: windowsRelease.downloadPage, label: "Windows" },
   { href: "/#breaks", label: "Breaks" },
   { href: "/#whats-new", label: "What’s new" },
@@ -20,6 +22,7 @@ const LINKS = [
 ];
 
 export function Nav() {
+  const pathname = usePathname();
   const { scrollY, scrollYProgress } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -41,12 +44,13 @@ export function Nav() {
         <a href="/" aria-label="TopShelf home" className="text-ink">
           <Logo />
         </a>
-        <nav aria-label="Primary" className="hidden gap-4 xl:gap-6 text-[15px] text-[#3a3a3a] min-[1000px]:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-4 xl:gap-5 text-[15px] text-[#3a3a3a] min-[1120px]:flex">
           {LINKS.map((l) => (
             <a
               key={l.href}
               href={l.href}
-              className="relative py-3 after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-smooth hover:text-ink hover:after:scale-x-100"
+              aria-current={l.href === pathname ? "page" : undefined}
+              className="relative whitespace-nowrap py-3 aria-[current=page]:font-semibold aria-[current=page]:text-accent-deep after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-smooth hover:text-ink hover:after:scale-x-100"
             >
               {l.label}
             </a>
@@ -60,7 +64,7 @@ export function Nav() {
           </DownloadButton>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full min-[1000px]:hidden"
+            className="grid size-11 place-items-center rounded-full min-[1120px]:hidden"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
@@ -79,12 +83,12 @@ export function Nav() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: easeOut }}
-            className="overflow-hidden min-[1000px]:hidden"
+            className="overflow-hidden min-[1120px]:hidden"
           >
             <ul className="m-0 flex list-none flex-col px-4 pb-4 pt-1">
               {LINKS.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} onClick={() => setMenuOpen(false)} className="flex h-12 items-center border-b border-line font-display text-lg">
+                  <a href={l.href} aria-current={l.href === pathname ? "page" : undefined} onClick={() => setMenuOpen(false)} className="flex h-12 items-center border-b border-line font-display text-lg">
                     {l.label}
                   </a>
                 </li>

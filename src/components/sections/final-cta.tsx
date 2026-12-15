@@ -206,6 +206,7 @@ export function Footer() {
       title: "Product",
       links: [
         { href: "/features", label: "Features" },
+        { href: "/apps", label: "TopShelf Apps" },
         { href: "/#tour", label: "Product tour" },
         { href: "/features/break-reminders", label: "Break reminders" },
         { href: "/features/send-securely", label: "Send Securely" },
