@@ -1,18 +1,16 @@
 {
-  "version": "1.2.1 preview",
-  "build": "381c821",
-  "bundleBuild": 215,
-  "file": "/downloads/TopShelf-1.2.1-preview-381c821.dmg",
-  "size": "9.8 MB",
-  "sha256": "bc04eedd9431f1fb730222860f6762da0bbc06fcde0474771bd55ade375c28a6",
+  "version": "1.2.2 preview",
+  "build": "6aa70d6",
+  "bundleBuild": 230,
+  "file": "/downloads/TopShelf-1.2.2-preview-6aa70d6.dmg",
+  "size": "10.0 MB",
+  "sha256": "bc0950c040915381635db8f291bc38944206bbe39a86be2f4aec31932f3a8d51",
   "date": "2026-12-15",
   "changes": [
-    "Drag File Shelf items as native file URLs for WhatsApp and other Mac apps.",
-    "Search local apps, files, folders, and TopShelf from a blank text field.",
-    "Press Return or click the Return button to submit your search.",
-    "Find and enable every module through All or search.",
-    "Drag files out of search, the File Shelf, or clipboard history using native macOS file URLs.",
-    "Undo an accidental Calculator keystroke with the Undo button or Command-Z.",
-    "Calculator history keeps up to 1,000 entries across restarts and shows full expressions."
+    "Hover to open the classic island with updated icons, File Shelf, search, pin, and Settings.",
+    "Wellness reminders stay separate from the default view.",
+    "Search TopShelf files, built-in modules, and commands using the blank search field.",
+    "Find Module Switcher, Command Palette, and Recent under All Modules.",
+    "Open one-to-one Chat Securely conversations in a compact Onepeek view."
   ]
 }
