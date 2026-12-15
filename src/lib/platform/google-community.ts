@@ -50,20 +50,32 @@ function keys() {
 }
 
 export async function requireCommunitySignInReady() {
+  let check = "oauth configuration";
   try {
     const secret = process.env.TOPSHELF_GOOGLE_DESKTOP_CLIENT_SECRET?.trim();
     if (!secret) throw new Error("Missing Community OAuth configuration");
+    check = "session keys";
     await keys();
+    check = "payload keys";
     activeTransferKeyId();
+    check = "database connection";
     const result = await db().query(
       "SELECT id FROM topshelf_platform.apps WHERE id = $1 AND oidc_client_id = $2 AND active " +
       "AND to_regclass('topshelf_platform.live_presence') IS NOT NULL " +
       "AND to_regclass('topshelf_platform.live_deliveries') IS NOT NULL",
       [communityAppId(), googleCommunityClientId()],
     );
+    check = "database registration";
     if (!result.rowCount) throw new Error("Community database is not initialized");
     return secret;
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message.toLowerCase() : "";
+    const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
+    const reason = /tenant or user not found/.test(message) ? "pooler tenant" :
+      /startup parameter/.test(message) ? "pooler startup parameter" :
+      /connection timed? ?out|timeout expired/.test(message) ? "connection timeout" :
+      /^[A-Z0-9_]{2,32}$/.test(code) ? code : "unavailable";
+    console.warn("TopShelf Community readiness check failed", check, reason);
     throw new ApiError(503, "platform_unavailable", { "Retry-After": "15" });
   }
 }
