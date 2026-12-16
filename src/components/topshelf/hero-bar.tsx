@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CalendarDays, ChevronUp, Eye, Inbox, Music, Timer } from "lucide-react";
 import { WORK, useApp } from "@/components/app-provider";
@@ -48,9 +48,9 @@ function BreaksWidget() {
 }
 
 /** Open/close state for the interactive bar, shared with the surrounding desktop. */
-export function useBarController() {
-  const [open, setOpen] = useState(false);
-  const [pinned, setPinned] = useState(false);
+export function useBarController(initiallyOpen = false) {
+  const [open, setOpen] = useState(initiallyOpen);
+  const [pinned, setPinned] = useState(initiallyOpen);
   const [tab, setTab] = useState<BarTab>("shelf");
   const closeTimer = useRef<number | undefined>(undefined);
 
@@ -82,23 +82,32 @@ type Controller = ReturnType<typeof useBarController>;
  * The hero's working TopShelf. Hover (mouse) or tap/click to expand; it collapses on
  * pointer leave unless it was clicked open, or via the collapse button / Escape.
  */
-export function HeroBar({ controller, near = false }: { controller: Controller; near?: boolean }) {
+export function HeroBar({
+  controller,
+  near = false,
+  dismissOnOutside = true,
+}: {
+  controller: Controller;
+  near?: boolean;
+  dismissOnOutside?: boolean;
+}) {
   const { open, pinned, tab, setTab, show, scheduleClose, collapse, cancelClose } = controller;
   const demo = useDemo();
   const [zoneRef, width] = useElementWidth<HTMLDivElement>();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const barRef = useRef<HTMLDivElement>(null);
-  const panelId = "topshelf-hero-panel";
+  const panelId = useId();
+  const focusAfterToggle = useRef<"tab" | "trigger" | null>(null);
 
   // Interacting with the open panel pins it; a press anywhere else closes it.
   useEffect(() => {
-    if (!open) return;
+    if (!open || !dismissOnOutside) return;
     const onDown = (e: PointerEvent) => {
       if (barRef.current && !barRef.current.contains(e.target as Node)) collapse();
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
-  }, [open, collapse]);
+  }, [open, collapse, dismissOnOutside]);
 
   const small = width < 520;
   const base = clamp(width * 0.145, 88, 158);
@@ -138,7 +147,7 @@ export function HeroBar({ controller, near = false }: { controller: Controller; 
             else cancelClose();
           }}
           onPointerLeave={(e) => {
-            if (e.pointerType === "mouse" && !pinned) scheduleClose();
+            if (e.pointerType === "mouse" && !pinned && !barRef.current?.contains(document.activeElement)) scheduleClose();
           }}
           onDragEnter={(e) => {
             e.preventDefault();
@@ -156,7 +165,10 @@ export function HeroBar({ controller, near = false }: { controller: Controller; 
             if (open && !pinned) show(undefined, true);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Escape" && open) collapse();
+            if (e.key === "Escape" && open) {
+              focusAfterToggle.current = "trigger";
+              collapse();
+            }
           }}
         >
           <AnimatePresence initial={false}>
@@ -164,7 +176,16 @@ export function HeroBar({ controller, near = false }: { controller: Controller; 
               <motion.button
                 key="collapsed"
                 type="button"
-                onClick={() => show(undefined, true)}
+                ref={(element) => {
+                  if (element && focusAfterToggle.current === "trigger") {
+                    focusAfterToggle.current = null;
+                    element.focus({ preventScroll: true });
+                  }
+                }}
+                onClick={(event) => {
+                  if (event.detail === 0) focusAfterToggle.current = "tab";
+                  show(undefined, true);
+                }}
                 aria-label="Open TopShelf"
                 aria-expanded={false}
                 aria-controls={panelId}
@@ -198,12 +219,16 @@ export function HeroBar({ controller, near = false }: { controller: Controller; 
                 className="absolute inset-0 flex flex-col gap-2.5 px-3 pb-3 pt-2.5 text-left sm:px-[18px] sm:pb-4 sm:pt-3"
               >
                 <div className="flex h-10 flex-none items-center justify-between gap-2.5">
-                  <div role="tablist" aria-label="TopShelf widgets" className="flex gap-0.5 rounded-[13px] bg-white/[.08] p-0.5">
+                  <div role="tablist" aria-label="TopShelf widgets" className={cn("flex min-w-0 gap-0.5 rounded-[13px] bg-white/[.08] p-0.5", small && "flex-1")}>
                     {TABS.map((t, i) => (
                       <button
                         key={t.id}
                         ref={(el) => {
                           tabRefs.current[i] = el;
+                          if (el && tab === t.id && focusAfterToggle.current === "tab") {
+                            focusAfterToggle.current = null;
+                            el.focus({ preventScroll: true });
+                          }
                         }}
                         type="button"
                         role="tab"
@@ -212,15 +237,23 @@ export function HeroBar({ controller, near = false }: { controller: Controller; 
                         tabIndex={tab === t.id ? 0 : -1}
                         onKeyDown={(e) => onTabKey(e, i)}
                         onClick={() => setTab(t.id)}
-                        className={cn("relative grid h-9 w-11 place-items-center rounded-[11px] transition-colors", tab === t.id ? "text-white" : "text-white/60 hover:text-white")}
+                        className={cn("relative grid h-9 min-w-0 place-items-center rounded-[11px] transition-colors focus-visible:-outline-offset-2", small ? "flex-1" : "w-11", tab === t.id ? "text-white" : "text-white/60 hover:text-white")}
                       >
-                        {tab === t.id && <motion.span layoutId="hero-tab" className="absolute inset-0 rounded-[11px] bg-white/[.17]" transition={spring} />}
+                        {tab === t.id && <motion.span layoutId={panelId + "-active-tab"} className="absolute inset-0 rounded-[11px] bg-white/[.17]" transition={spring} />}
                         <t.Icon className="relative size-[18px]" strokeWidth={1.8} />
                       </button>
                     ))}
                   </div>
-                  <span className="hidden flex-1 text-center font-display text-[13px] text-white/60 sm:block">{active.heading}</span>
-                  <button type="button" onClick={collapse} aria-label="Collapse TopShelf" className="grid h-10 w-11 place-items-center rounded-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+                  {!small && <span className="flex-1 text-center font-display text-[13px] text-white/60">{active.heading}</span>}
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      if (event.detail === 0) focusAfterToggle.current = "trigger";
+                      collapse();
+                    }}
+                    aria-label="Collapse TopShelf"
+                    className={cn("grid h-10 shrink-0 place-items-center rounded-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white", small ? "w-9" : "w-11")}
+                  >
                     <ChevronUp className="size-[18px]" strokeWidth={1.8} />
                   </button>
                 </div>
