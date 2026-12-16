@@ -1,10 +1,10 @@
 {
   "version": "1.2.2 preview",
-  "build": "a8763b0",
-  "bundleBuild": 252,
-  "file": "/downloads/TopShelf-1.2.2-preview-a8763b0.dmg",
+  "build": "174c906",
+  "bundleBuild": 253,
+  "file": "/downloads/TopShelf-1.2.2-preview-174c906.dmg",
   "size": "10.8 MB",
-  "sha256": "2b1c0fbd2e7e5d366abb8cfaad69f9158fd77e1692c74c41a265a8482e7abf0b",
+  "sha256": "769179c817af504496fab61b445d550f87c9545fc3387708e9edf4e08c57e894",
   "date": "2026-12-16",
   "changes": [
     "Open a notification from the five-second island strip or find it later under the new notification bell.",
@@ -16,7 +16,7 @@
     "Use redesigned TopShelf and Community search fields with clearer focus and a quick way to clear a people search.",
     "Open WhatsApp from a compact Inbox card. TopShelf rechecks Dock badge access after you leave System Settings.",
     "Choose and preview ten new alert animations in Appearance settings.",
-    "Get keyless weather and air-quality alerts every six hours, with automatic or manual city selection.",
+    "Get weather and air-quality alerts from OpenWeather every six hours, with automatic or manual city selection.",
     "Pin up to four apps from Settings \u2192 Modules.",
     "Find Cloud Save in All Apps and see newer messages first in Community and Mail.",
     "See connected-device batteries in the island every 10 minutes and get instant clipboard copy confirmation.",
