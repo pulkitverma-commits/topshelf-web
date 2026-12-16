@@ -22,7 +22,8 @@ export default function ChangelogPage() {
         </h2>
         <ul className="mb-4 mt-3 max-w-[50rem] space-y-1.5 pl-5 text-[15.5px] text-muted">
           <li>See three full rows of larger square Shelf tiles, with a compact Device power column in the middle and four pinned apps on the right.</li>
-          <li>Adding a file opens the expanded Shelf for one minute and puts new arrivals at the top. Clear removes Shelf file copies and the clipboard history shown there, including pinned items.</li>
+          <li>After a file arrives, your next expansion shows the full-width Shelf with the newest file first. The standard view returns after 60 seconds.</li>
+          <li>Clear removes Shelf file copies and the clipboard history shown there, including pinned items.</li>
           <li>Search TopShelf apps, files, people and actions from Home.</li>
           <li>Find online people with Community, exchange items, or open a one-to-one OnePeek chat inside the island.</li>
           <li>Get weather and air-quality alerts from OpenWeather every six hours without an API key. Detect your city automatically or set it manually.</li>
