@@ -104,7 +104,7 @@ The device provides openSystemBrowser, waitForOAuthRedirect, secureTokenStore, l
 
 ## Mac Community module
 
-Community uses the same identity profiles and encryption key ring as the Platform API. It has a separate online directory for the registered Mac app. The app creates the profile before registering a presence session. While open, it renews its session and polls for username matches and incoming items. A normal quit removes the lease. A lost connection expires it in 18 seconds. A recipient who reconnects with a new session receives only deliveries sent to that session.
+Community uses the Platform API's identity profiles and encryption key ring. The Mac directory keeps enrolled profiles searchable by username, display name, and opt-in exact email after the app has closed. Presence is a separate lease. A normal quit removes it and a lost connection expires it in 18 seconds.
 
 Apply [live.sql](live.sql) after the base schema and [live-grants.sql](live-grants.sql) after the base grants. Register the public Mac client as the app with ID `topshelf-mac`, or set `TOPSHELF_COMMUNITY_APP_ID` on the server to match its registered ID.
 
@@ -116,7 +116,9 @@ The Mac build takes the public setting values `TOPSHELF_COMMUNITY_ISSUER`, `TOPS
 
 The `/live/profile`, `/live/presence`, `/live/state`, `/live/deliveries`, and `/live/deliveries/:id/ack` routes require a nonempty `X-TopShelf-Session` UUID and a bearer token issued to the registered Mac app. Only the recipient's active session can read and acknowledge a delivery. Payloads are authenticated and encrypted at rest. Acknowledging removes the ciphertext immediately. Files are limited to 512 KiB and text to 16 KiB. The app keeps received items in memory and only writes a file or changes the clipboard after the recipient chooses the corresponding action.
 
-Apply [live-maintenance.sql](live-maintenance.sql) as the schema owner, followed by [live-schedule-supabase.sql](live-schedule-supabase.sql) on the dedicated Supabase project. The owner-run job removes expired deliveries and stale presence every minute. On another Postgres host, schedule the same function with the schema-owner role. Keep that permission separate from the API login.
+Apply [live-discovery.sql](live-discovery.sql) and [live-maintenance.sql](live-maintenance.sql) as the schema owner. Apply [community-chat.sql](community-chat.sql) before deploying the API revision that introduces `/live/chat/*`, then install or confirm [live-schedule-supabase.sql](live-schedule-supabase.sql) on the existing Supabase project. The owner-run job removes expired deliveries, stale presence, and Community message and attachment payloads older than 30 days. On another Postgres host, schedule the same function with the schema-owner role. Keep that permission separate from the API login.
+
+The `/live/chat/*` routes use the same authenticated app session. Only the two participants can access an accepted conversation. The first send creates a request that the recipient must accept to read the message or download its attachment. The recipient can be offline at send time. Attachments are limited to 3 MiB and fetched separately from the conversation page. Text and attachment bytes are encrypted at rest with AES-256-GCM. Desktop notifications are delivered by the running Mac client. The legacy `/live/deliveries` API retains its session-bound behavior for earlier builds.
 
 Check `GET /api/platform/v1/live/ready` before enabling the Mac release. A `204` confirms the production deployment can load the signing and transfer keys and find the active Mac client and live tables. A `503` keeps Google sign-in closed while the service is unavailable. Verify two accounts can create profiles, find each other, exchange a message, clipboard text, and a small file, and see the other account go offline after signing out.
 

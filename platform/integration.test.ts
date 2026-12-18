@@ -30,6 +30,7 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
   await admin.query("GRANT topshelf_platform_api TO topshelf_platform_test_user");
   await admin.query(await readFile(new URL("./grants.sql", import.meta.url), "utf8"));
   await admin.query(await readFile(new URL("./live-grants.sql", import.meta.url), "utf8"));
+  await admin.query(await readFile(new URL("./community-chat.sql", import.meta.url), "utf8"));
   await admin.query("INSERT INTO topshelf_platform.apps (id, oidc_client_id) VALUES " +
     "('desk', 'desktop-client'), ('inventory', 'inventory-client'), ('other', 'other-client')");
 
@@ -197,6 +198,55 @@ test("community transfers enforce identity, encryption, delivery scope and idemp
       assert.equal((await call(bob, "DELETE", "/live/presence", undefined, undefined, undefined, right)).status, 204);
       assert.equal((await call(alice, "POST", "/live/deliveries", { ...message, id: randomUUID() },
         undefined, undefined, left)).data.error, "recipient_offline");
+
+      const chat = (token: string, session: string, method: string, path: string, body?: unknown, term?: string) =>
+        call(token, method, "/live/chat/" + path, body, undefined, undefined, session,
+          term ? { "X-TopShelf-Search": encodeURIComponent(term) } : undefined);
+      const offline = await chat(alice, left, "GET", "state", undefined, "Morgan");
+      assert.deepEqual(offline.data.people, [{ username: "community_bob", display_name: "Bob Morgan", avatar_jpeg: null, online: false }]);
+      assert.deepEqual((await chat(alice, left, "GET", "state", undefined, "test-bob@example.test")).data.people, []);
+      const fileBytes = Buffer.alloc(2_500_000, 37).toString("base64");
+      const queued = { id: randomUUID(), recipient: "community_bob", kind: "file",
+        payload: { name: "launch.pdf", text: "Updated brief", bytes: fileBytes } };
+      assert.equal((await chat(alice, left, "POST", "messages", queued)).status, 204);
+      assert.equal((await chat(alice, left, "POST", "messages", queued)).status, 204);
+      assert.equal((await chat(alice, left, "POST", "messages", { ...queued, id: randomUUID() })).data.error, "request_pending");
+      const stored = await admin.query("SELECT encrypted_payload, encrypted_attachment FROM topshelf_platform.community_messages WHERE id=$1", [queued.id]);
+      assert.equal(stored.rowCount, 1);
+      assert.equal(stored.rows[0].encrypted_payload.includes("Updated brief"), false);
+      assert.notDeepEqual(stored.rows[0].encrypted_attachment, Buffer.from(fileBytes, "base64"));
+
+      const reconnected = randomUUID();
+      assert.equal((await call(bob, "POST", "/live/presence", undefined, undefined, undefined, reconnected,
+        { "X-TopShelf-Email-Discovery": "1" })).status, 204);
+      const pending = (await chat(bob, reconnected, "GET", "state")).data.chats[0];
+      assert.equal(pending.status, "pending");
+      assert.equal(pending.unread_id, queued.id);
+      assert.deepEqual((await chat(bob, reconnected, "GET", "messages/community_alice")).data.messages, []);
+      assert.equal((await chat(bob, reconnected, "GET", "attachment/" + queued.id)).status, 404);
+      assert.equal((await chat(alice, left, "PUT", "people/community_bob", { action: "accept" })).status, 403);
+      assert.equal((await chat(bob, reconnected, "PUT", "people/community_alice", { action: "accept" })).status, 204);
+      const timeline = (await chat(bob, reconnected, "GET", "messages/community_alice")).data.messages;
+      assert.deepEqual(timeline[0].payload, { name: "launch.pdf", text: "Updated brief", size: 2_500_000 });
+      assert.ok((await chat(bob, reconnected, "GET", "attachment/" + queued.id)).data.bytes === fileBytes);
+      assert.equal((await chat(bob, reconnected, "POST", "read/" + queued.id)).status, 204);
+      assert.equal((await chat(bob, reconnected, "GET", "state")).data.chats[0].unread_count, 0);
+      assert.equal((await chat(bob, reconnected, "PUT", "people/community_alice", { action: "report", reason: "spam" })).status, 204);
+      assert.equal((await chat(bob, reconnected, "PUT", "people/community_alice", { action: "block" })).status, 204);
+      assert.deepEqual((await chat(alice, left, "GET", "state", undefined, "@community_bob")).data.people, []);
+      assert.equal((await chat(alice, left, "GET", "attachment/" + queued.id)).status, 404);
+      assert.equal((await call(alice, "POST", "/live/deliveries", { ...message, id: randomUUID() },
+        undefined, undefined, left)).data.error, "contact_unavailable");
+      assert.equal((await chat(bob, reconnected, "PUT", "people/community_alice", { action: "unblock" })).status, 204);
+      assert.equal((await call(bob, "DELETE", "/live/presence", undefined, undefined, undefined, reconnected)).status, 204);
+      await admin.query("UPDATE topshelf_platform.community_directory SET last_email_lookup=NULL");
+      const optedIn = (await chat(alice, left, "GET", "state", undefined, "test-bob@example.test")).data;
+      assert.equal(optedIn.emailMatch, true);
+      assert.equal(optedIn.people[0].online, false);
+      const selected = await chat(alice, left, "GET", "state?peer=community_bob", undefined, "unrelated");
+      assert.deepEqual(selected.data.people, []);
+      assert.equal(selected.data.selectedPerson.username, "community_bob");
+      assert.equal(selected.data.selectedPerson.online, false);
 
       await assert.rejects(db().query("SELECT topshelf_platform.purge_expired_live_rows()"), { code: "42501" });
       await admin.query("UPDATE topshelf_platform.live_presence SET expires_at = now() - interval '1 second' WHERE session_id = $1", [left]);

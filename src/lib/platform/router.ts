@@ -4,11 +4,13 @@ import {
 } from "./accounts";
 import { ApiError, empty, invalid, json, limitParam, MAX_TRANSFER_BYTES, objectBody, postgresCode, sinceParam, USERNAME } from "./http";
 import { authenticate, requireUser, type Principal } from "./identity";
-import { acknowledgeLive, createLiveProfile, deliver, leave, liveSearch, liveSession, liveState, renew, UUID } from "./live";
+import { acknowledgeLive, createLiveProfile, deliver, leave, legacyInbox, liveSearch, liveSession, liveState, renew, UUID } from "./live";
 import { approvedOrigin, requireAppOrigin, withOrigin } from "./origins";
 import { exchangeCommunityToken, requireCommunitySignInReady } from "./google-community";
 import { acknowledge, listTransfers, sendTransfer } from "./transfers";
 import { dispatchWebhooks, setWebhook } from "./webhooks";
+import { chatAttachment, chatDirectory, chatList, chatMessages, maxChatBody, readChat, requireChatPresence,
+  sendChatMessage, updateChat } from "./community-chat";
 
 type Route = {
   method: "GET" | "PUT" | "POST" | "DELETE";
@@ -22,7 +24,42 @@ const USER = "([a-z0-9_]{1,32})";
 const COMMUNITY = "communities/" + SLUG;
 const match = (pattern: string) => new RegExp("^" + pattern + "$");
 
+async function chatUser(request: Request, actor: Principal) {
+  const session = liveSession(request, actor);
+  const user = await requireUser(actor);
+  await requireChatPresence(user, actor, session);
+  return user;
+}
+
 const routes: Route[] = [
+  { method: "GET", path: match("live/chat/state"), run: async (req, actor) => {
+    const search = liveSearch(req);
+    const peer = new URL(req.url).searchParams.get("peer");
+    if (peer !== null && !USERNAME.test(peer)) return invalid();
+    const user = await chatUser(req, actor);
+    const [people, chats, incoming, selected] = await Promise.all([
+      chatDirectory(user, actor, search), chatList(user, actor, peer ?? undefined), legacyInbox(user, actor, liveSession(req, actor)),
+      peer ? chatDirectory(user, actor, { term: peer, mode: "username" }) : [],
+    ]);
+    return json({ people, chats, incoming, selectedPerson: selected.find((person) => person.username === peer) ?? null,
+      emailMatch: search.mode === "email" && people.length > 0 });
+  } },
+  { method: "GET", path: match("live/chat/messages/" + USER), run: async (req, actor, [peer]) =>
+    json(await chatMessages(await chatUser(req, actor), actor, peer, new URL(req.url).searchParams.get("before"))) },
+  { method: "POST", path: match("live/chat/messages"), run: async (req, actor) => {
+    await sendChatMessage(await chatUser(req, actor), actor, await objectBody(req, maxChatBody));
+    return empty();
+  } },
+  { method: "GET", path: match("live/chat/attachment/(" + UUID + ")"), run: async (req, actor, [id]) =>
+    json(await chatAttachment(await chatUser(req, actor), actor, id)) },
+  { method: "POST", path: match("live/chat/read/(" + UUID + ")"), run: async (req, actor, [id]) => {
+    await readChat(await chatUser(req, actor), actor, id);
+    return empty();
+  } },
+  { method: "PUT", path: match("live/chat/people/" + USER), run: async (req, actor, [peer]) => {
+    await updateChat(await chatUser(req, actor), actor, peer, await objectBody(req, 512));
+    return empty();
+  } },
   { method: "PUT", path: match("live/profile"), run: async (req, actor) => {
     liveSession(req, actor);
     return json(await createLiveProfile(actor, await objectBody(req, 18_000)));

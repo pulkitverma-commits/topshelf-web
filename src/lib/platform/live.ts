@@ -31,15 +31,18 @@ export async function createLiveProfile(actor: Principal, body: Record<string, u
 
 export async function renew(user: User, actor: Principal, session: string, begin: boolean, discoverEmail = false) {
   const emailKey = discoverEmail ? actor.emailKey ?? null : null;
-  const result = begin ? await db().query(
+  const presence = begin ?
     "INSERT INTO topshelf_platform.live_presence AS active (user_id, app_id, session_id, expires_at, discovery_email_key) " +
     "VALUES ($1, $2, $3, " + expires + ", $4) ON CONFLICT (user_id, app_id) DO UPDATE SET " +
     "session_id = EXCLUDED.session_id, expires_at = EXCLUDED.expires_at, discovery_email_key = EXCLUDED.discovery_email_key " +
-    "WHERE active.session_id = EXCLUDED.session_id OR active.expires_at <= clock_timestamp() RETURNING 1",
-    [user.id, actor.app, session, emailKey],
-  ) : await db().query(
+    "WHERE active.session_id = EXCLUDED.session_id OR active.expires_at <= clock_timestamp() RETURNING 1" :
     "UPDATE topshelf_platform.live_presence SET expires_at = " + expires + ", discovery_email_key = $4" +
-    " WHERE user_id = $1 AND app_id = $2 AND session_id = $3 AND expires_at > clock_timestamp() RETURNING 1",
+    " WHERE user_id = $1 AND app_id = $2 AND session_id = $3 AND expires_at > clock_timestamp() RETURNING 1";
+  const result = await db().query(
+    "WITH active AS (" + presence + "), profile AS (" +
+    "INSERT INTO topshelf_platform.community_directory AS directory (app_id,user_id,email_key) " +
+    "SELECT $2,$1,$4 FROM active ON CONFLICT(app_id,user_id) DO UPDATE SET email_key=EXCLUDED.email_key " +
+    "WHERE directory.email_key IS DISTINCT FROM EXCLUDED.email_key) SELECT 1 FROM active",
     [user.id, actor.app, session, emailKey],
   );
   if (!result.rowCount) throw new ApiError(409, begin ? "already_online" : "presence_expired");
@@ -53,6 +56,32 @@ export async function leave(user: User, actor: Principal, session: string) {
 }
 
 type LiveRow = LiveBinding & SealedPayload & { sender_username: string; sender_display_name: string };
+const activeSessionFilter = "p.user_id = $1 AND p.app_id = $2 AND p.session_id = $3 AND p.expires_at > clock_timestamp()";
+
+function notBlocked(app: string, first: string, second: string) {
+  return "NOT EXISTS(SELECT 1 FROM topshelf_platform.community_chats c " +
+    "JOIN topshelf_platform.community_blocks b ON b.chat_id=c.id WHERE c.app_id=" + app +
+    " AND c.first_user=LEAST(" + first + "," + second + ") AND c.second_user=GREATEST(" + first + "," + second + "))";
+}
+
+export async function legacyInbox(user: User, actor: Principal, session: string) {
+  const inbox = await db().query<LiveRow>(
+    "SELECT d.*, u.username AS sender_username, u.display_name AS sender_display_name " +
+    "FROM topshelf_platform.live_deliveries d JOIN topshelf_platform.users u ON u.id = d.sender_user_id " +
+    "JOIN topshelf_platform.live_presence s ON s.user_id = d.sender_user_id AND s.app_id = d.app_id " +
+    "AND s.session_id = d.sender_session AND s.expires_at > clock_timestamp() " +
+    "WHERE d.recipient_user_id = $1 AND d.app_id = $2 AND d.recipient_session = $3 " +
+    "AND d.expires_at > clock_timestamp() AND d.consumed_at IS NULL " +
+    "AND " + notBlocked("d.app_id", "d.sender_user_id", "d.recipient_user_id") + " " +
+    "AND EXISTS (SELECT 1 FROM topshelf_platform.live_presence p WHERE " + activeSessionFilter + ") " +
+    "ORDER BY d.created_at, d.id LIMIT 3",
+    [user.id, actor.app, session],
+  );
+  return inbox.rows.map((row) => ({
+    id: row.id, kind: row.payload_type, sender: row.sender_username, sender_name: row.sender_display_name,
+    created_at_ms: row.created_at.getTime(), payload: decrypt(row, row).data,
+  }));
+}
 
 export function liveSearch(request: Request) {
   const encoded = request.headers.get("x-topshelf-search");
@@ -71,7 +100,7 @@ export function liveSearch(request: Request) {
 
 export async function liveState(user: User, actor: Principal, session: string, search: ReturnType<typeof liveSearch>) {
   const values = [user.id, actor.app, session];
-  const own = "p.user_id = $1 AND p.app_id = $2 AND p.session_id = $3 AND p.expires_at > clock_timestamp()";
+  const own = activeSessionFilter;
   const active = await db().query("SELECT 1 FROM topshelf_platform.live_presence p WHERE " + own, values);
   if (!active.rowCount) throw new ApiError(409, "presence_expired");
   let term: string | null = search.term;
@@ -93,30 +122,17 @@ export async function liveState(user: User, actor: Principal, session: string, s
       "SELECT u.username, u.display_name, encode(u.live_avatar_jpeg, 'base64') AS avatar_jpeg FROM topshelf_platform.live_presence p " +
       "JOIN topshelf_platform.users u ON u.id = p.user_id WHERE p.app_id = $2 AND p.user_id <> $1 " +
       "AND p.expires_at > clock_timestamp() AND " + condition + " " +
+      "AND " + notBlocked("p.app_id", "$1", "p.user_id") + " " +
       "AND EXISTS (SELECT 1 FROM topshelf_platform.live_presence p WHERE " + own + ") " +
       "ORDER BY u.username LIMIT 60",
       [...values, term],
     ),
-    db().query<LiveRow>(
-      "SELECT d.*, u.username AS sender_username, u.display_name AS sender_display_name " +
-      "FROM topshelf_platform.live_deliveries d JOIN topshelf_platform.users u ON u.id = d.sender_user_id " +
-      "JOIN topshelf_platform.live_presence s ON s.user_id = d.sender_user_id AND s.app_id = d.app_id " +
-      "AND s.session_id = d.sender_session AND s.expires_at > clock_timestamp() " +
-      "WHERE d.recipient_user_id = $1 AND d.app_id = $2 AND d.recipient_session = $3 " +
-      "AND d.expires_at > clock_timestamp() AND d.consumed_at IS NULL " +
-      "AND EXISTS (SELECT 1 FROM topshelf_platform.live_presence p WHERE " + own + ") " +
-      "ORDER BY d.created_at, d.id LIMIT 3",
-      values,
-    ),
+    legacyInbox(user, actor, session),
   ]);
   return {
     ...(search.mode === "email" && { emailMatch: online.rows.length > 0 }),
     people: online.rows.map((person) => ({ ...person, avatar_jpeg: person.avatar_jpeg?.replace(/\s/g, "") ?? null })),
-    incoming: inbox.rows.map((row) => ({
-      id: row.id, kind: row.payload_type, sender: row.sender_username, sender_name: row.sender_display_name,
-      created_at_ms: row.created_at.getTime(),
-      payload: decrypt(row, row).data,
-    })),
+    incoming: inbox,
   };
 }
 
@@ -158,6 +174,10 @@ export async function deliver(user: User, actor: Principal, session: string, bod
     if (!sender) throw new ApiError(409, "presence_expired");
     const receiver = result.rows.find((row) => row.user_id !== user.id && row.expires_at > now);
     if (!receiver) throw new ApiError(409, "recipient_offline");
+    const pair = [user.id, receiver.user_id].sort();
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [JSON.stringify([actor.app, ...pair])]);
+    const allowed = await client.query("SELECT 1 WHERE " + notBlocked("$1", "$2::uuid", "$3::uuid"), [actor.app, ...pair]);
+    if (!allowed.rowCount) throw new ApiError(403, "contact_unavailable");
 
     const canonical = canonicalJson({ receiver: receiver.user_id, recipientSession: receiver.session_id, session, kind, payload });
     const replay = await client.query<{ sender_user_id: string; encryption_key_id: string; request_fingerprint: Buffer }>(

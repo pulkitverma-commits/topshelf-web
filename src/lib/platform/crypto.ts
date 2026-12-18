@@ -25,7 +25,16 @@ export type LiveBinding = {
   expires_at: Date;
 };
 
-type Binding = TransferBinding | LiveBinding;
+export type ChatBinding = {
+  id: string;
+  chat_id: string;
+  sender_user_id: string;
+  kind: string;
+  created_at: Date;
+  attachment?: true;
+};
+
+type Binding = TransferBinding | LiveBinding | ChatBinding;
 
 type Envelope = { data: unknown; metadata: Record<string, unknown> };
 export type SealedPayload = { encryption_key_id: string; nonce: Buffer; auth_tag: Buffer; encrypted_payload: Buffer };
@@ -59,6 +68,12 @@ function key(id: string) {
 }
 
 function associatedData(binding: Binding) {
+  if ("chat_id" in binding) {
+    return Buffer.from(JSON.stringify([
+      "topshelf-community-chat-v1", binding.id, binding.chat_id, binding.sender_user_id,
+      binding.kind, binding.created_at.toISOString(), binding.attachment === true,
+    ]));
+  }
   if ("sender_session" in binding) {
     return Buffer.from(JSON.stringify([
       "topshelf-platform-live-v1", binding.id, binding.app_id, binding.sender_user_id, binding.sender_session,
@@ -103,9 +118,12 @@ export function sameFingerprint(stored: Buffer, canonicalRequest: string, keyId:
 }
 
 export function encrypt(binding: Binding, envelope: Envelope): SealedPayload {
-  const id = activeTransferKeyId();
   const plaintext = Buffer.from(canonicalJson(envelope));
   if (plaintext.length > MAX_TRANSFER_BYTES) throw new ApiError(413, "payload_too_large");
+  return seal(binding, plaintext);
+}
+
+export function seal(binding: Binding, plaintext: Buffer, id = activeTransferKeyId()): SealedPayload {
   const nonce = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key(id), nonce, { authTagLength: 16 });
   cipher.setAAD(associatedData(binding));
@@ -113,10 +131,13 @@ export function encrypt(binding: Binding, envelope: Envelope): SealedPayload {
   return { encryption_key_id: id, nonce, auth_tag: cipher.getAuthTag(), encrypted_payload: encrypted };
 }
 
-export function decrypt(binding: Binding, sealed: SealedPayload): Envelope {
+export function unseal(binding: Binding, sealed: SealedPayload) {
   const decipher = createDecipheriv("aes-256-gcm", key(sealed.encryption_key_id), sealed.nonce, { authTagLength: 16 });
   decipher.setAAD(associatedData(binding));
   decipher.setAuthTag(sealed.auth_tag);
-  const plaintext = Buffer.concat([decipher.update(sealed.encrypted_payload), decipher.final()]);
-  return JSON.parse(plaintext.toString("utf8")) as Envelope;
+  return Buffer.concat([decipher.update(sealed.encrypted_payload), decipher.final()]);
+}
+
+export function decrypt(binding: Binding, sealed: SealedPayload): Envelope {
+  return JSON.parse(unseal(binding, sealed).toString("utf8")) as Envelope;
 }
