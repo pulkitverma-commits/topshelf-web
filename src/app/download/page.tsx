@@ -55,7 +55,7 @@ export default function DownloadPage() {
           offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
         }}
       />
-      <PageHead kicker="Desktop apps" title={<>Download <b>TopShelf.</b></>} lead={`Get the Mac app or try the Windows preview.`}>
+      <PageHead kicker="Desktop apps" title={<>Download <b>TopShelf.</b></>} lead={`Get the ${siteConfig.positioning} for Mac or try the Windows preview.`}>
         <div className="flex flex-wrap items-center gap-3">
           <DownloadButton size="lg">
             <Download className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />

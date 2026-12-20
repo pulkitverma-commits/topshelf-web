@@ -27,7 +27,7 @@ const CONTACT_EMAIL = siteConfig.email;
 
 /** MacLily's products. Descriptions are each product's own wording from its website. */
 const PRODUCTS: { name: string; href: string; domain: string; tagline: string; p: string; Icon?: LucideIcon; current?: boolean }[] = [
-  { name: "TopShelf", href: "/", domain: "gettopshelf.co", tagline: "A calm home for the top of your Mac.", p: "Music, files, meetings, timers, break reminders and secure sharing, in one quiet bar at the top of the screen.", current: true },
+  { name: "TopShelf", href: "/", domain: "gettopshelf.co", tagline: siteConfig.positioning, p: "Music, files, meetings, timers, break reminders and secure sharing, in one quiet bar at the top of the screen.", current: true },
   { name: "OnePeek", href: "https://onepeek.io", domain: "onepeek.io", tagline: "Send secrets that disappear.", p: "Zero-knowledge one-time secret sharing: encrypted in your browser, deleted after it’s viewed. It also powers Send Securely in TopShelf.", Icon: ShieldCheck },
   { name: "Journeo", href: "https://www.journeo.life", domain: "journeo.life", tagline: "Every place has a story.", p: "Journeo turns photographs, maps and memory into an interactive visual travel story — a journey a reader moves through, not a feed they scroll past.", Icon: MapIcon },
   { name: "Sociomatix", href: "https://www.sociomatix.com", domain: "sociomatix.com", tagline: "Your AI social media manager.", p: "Sociomatix plans your content calendar, writes and designs posts, publishes to Instagram, LinkedIn and 7 more networks, and replies to comments.", Icon: CalendarCheck },
@@ -75,7 +75,7 @@ export default function AboutPage() {
       />
       <PageHead
         kicker={`About ${siteConfig.name}`}
-        title={<>A calm home for <b>the top of your Mac.</b></>}
+        title={<>TopShelf, the <b>{siteConfig.positioning}.</b></>}
         lead={<>{siteConfig.name} is a product of <b className="font-semibold text-ink">{siteConfig.company}</b>, a software company founded in San Francisco in 2025 that also makes OnePeek, Journeo, Sociomatix and Pill-Pair.</>}
       />
       <p className="-mt-2 mb-14 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[14px] text-muted shadow-[inset_0_0_0_1px_var(--color-line)]">

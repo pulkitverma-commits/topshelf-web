@@ -20,7 +20,6 @@ export function Hero() {
   const { files } = useDemo();
   const desktopDrop = useDesktopDrop();
   const deskFiles = files.filter((f) => !f.inTray);
-  const uptop = siteConfig.flags.heroVariant === "uptop";
   const reduce = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -74,7 +73,7 @@ export function Hero() {
               <Sparkles className="size-[15px]" strokeWidth={2.2} aria-hidden="true" />
             </motion.span>
             <span className="relative">
-              Made for the <span className="text-logo font-semibold">top of your Mac</span>
+              TopShelf for <span className="text-logo font-semibold">Mac and Windows</span>
             </span>
           </span>
         </motion.span>
@@ -83,17 +82,9 @@ export function Hero() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: easeOut, delay: 0.05 }}
-          className="m-0 text-balance font-display text-[clamp(44px,7vw,96px)] font-medium leading-[.98] tracking-[-.045em] [&_b]:font-bold"
+          className="m-0 max-w-[1020px] text-balance font-display text-[clamp(39px,7vw,88px)] font-medium leading-[.98] tracking-[-.045em] [&_b]:font-bold"
         >
-          {uptop ? (
-            <>
-              Meet TopShelf. <b>Big things happen up top.</b>
-            </>
-          ) : (
-            <>
-              Your Mac has a new <b>favourite spot.</b>
-            </>
-          )}
+          Your <b>{siteConfig.positioning}</b>
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 14 }}
@@ -101,7 +92,7 @@ export function Hero() {
           transition={{ duration: 0.8, ease: easeOut, delay: 0.12 }}
           className="m-0 max-w-[560px] text-pretty text-[clamp(18px,1.5vw,21px)] text-muted"
         >
-          Music, files, meetings, timers and healthy breaks, beautifully tucked into the top of your Mac. There the moment you reach for it, invisible when you don't.
+          Keep files, meetings, music and focus tools within reach. Open TopShelf from the top of your screen and get back to what you were doing.
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 14 }}

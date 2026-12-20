@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { siteConfig } from "@/config/site";
 
-export const alt = "TopShelf — Your Mac has a new favourite spot";
+export const alt = `${siteConfig.name} — ${siteConfig.positioning}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -21,8 +22,8 @@ export default async function OpengraphImage() {
             </div>
           </div>
         </div>
-        <div style={{ fontSize: 76, fontWeight: 700, letterSpacing: -3, marginTop: 50 }}>Your Mac has a new favourite spot.</div>
-        <div style={{ fontSize: 30, color: "#6B6B6B", marginTop: 14 }}>TopShelf — a calm shelf at the top of your Mac.</div>
+        <div style={{ fontSize: 68, fontWeight: 700, letterSpacing: -3, marginTop: 50 }}>{siteConfig.positioning}</div>
+        <div style={{ fontSize: 30, color: "#6B6B6B", marginTop: 14 }}>TopShelf for Mac and Windows</div>
       </div>
     ),
     size,

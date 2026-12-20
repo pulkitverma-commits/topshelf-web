@@ -7,7 +7,7 @@ import { featurePages } from "@/lib/pages";
 import { FEATURE_META, extraPageMeta } from "@/lib/feature-meta";
 
 export const metadata: Metadata = {
-  title: "Features: everything TopShelf puts at the top of your Mac",
+  title: "Productivity features and workflows",
   description: "Explore TopShelf's File Shelf, Calculator, break reminders, encrypted sharing and more. Try animated demos of Cloud Save, Device Health and other Mac features.",
   alternates: { canonical: "/features" },
 };
@@ -24,7 +24,7 @@ export default function FeaturesPage() {
           itemListElement: pages.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.label, url: `${siteConfig.url}/features/${p.slug}` })),
         }}
       />
-      <PageHead kicker="Feature guide" title={<>Everything you need. <b>Right where you need it.</b></>} lead="Explore the 1.1 preview and features in development. Open a feature for its details and an interactive demo.">
+      <PageHead kicker="Feature guide" title={<>Your workspace, <b>module by module.</b></>} lead="Find tools to organise files, join meetings, focus and share. Each feature page includes details and an interactive demo.">
         <div>
           <DownloadButton />
         </div>

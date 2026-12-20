@@ -29,8 +29,8 @@ export function Concept() {
   return (
     <section ref={ref} id="concept" aria-labelledby="concept-title" className="relative overflow-x-clip pb-[120px] pt-24 sm:pt-[150px]">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-8">
-        <SectionHeading id="concept-title" kicker="The idea" center>
-          That little space up top? <b>It&apos;s yours now.</b>
+        <SectionHeading id="concept-title" kicker="Workflows" center>
+          One workspace for <b>your workday.</b>
         </SectionHeading>
 
         <div aria-hidden="true" className="relative mt-10 h-[450px] sm:h-[580px]">
@@ -94,8 +94,19 @@ export function Concept() {
           </Scribble>
         </div>
 
-        <Reveal as="p" className="mx-auto max-w-[620px] text-balance text-center text-[clamp(20px,2vw,26px)] leading-[1.35]">
-          TopShelf turns the most overlooked part of your screen into the most useful.
+        <Reveal>
+          <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-3">
+            {[
+              { href: "/features/file-shelf", title: "Keep files handy", detail: "Drop a file onto the Shelf, then drag it into your next message or document." },
+              { href: "/features/calendar", title: "Get to your next meeting", detail: "See what’s coming up and join when it’s time, right from the top of the screen." },
+              { href: "/features/focus-timer", title: "Make time to focus", detail: "Start a timed work session and see how much time you have left at a glance." },
+            ].map(({ href, title, detail }) => (
+              <li key={href} className="rounded-2xl border border-line bg-white/60 px-5 py-4">
+                <a href={href} className="font-display text-xl font-semibold text-ink hover:underline">{title}</a>
+                <p className="mb-0 mt-2 text-muted">{detail}</p>
+              </li>
+            ))}
+          </ul>
         </Reveal>
       </div>
     </section>

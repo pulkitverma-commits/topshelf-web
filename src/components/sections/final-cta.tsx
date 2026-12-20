@@ -155,7 +155,7 @@ export function FinalCta() {
             Free preview for Mac and Windows
           </p>
           <h2 id="download-title" className="m-0 mx-auto mt-4 max-w-[900px] text-balance font-display text-[clamp(34px,4.8vw,64px)] font-medium leading-[1.03] tracking-[-.04em]">
-            Give the top of your screen <b className="font-bold">something to do.</b>
+            Keep your workday <b className="font-bold">within reach.</b>
           </h2>
         </Reveal>
 
@@ -242,7 +242,7 @@ export function Footer() {
             <a href="/" aria-label="TopShelf home">
               <Logo />
             </a>
-            <p className="m-0 text-[14px] text-muted">A calm shelf at the top of your screen. Download the free preview for Mac or Windows.</p>
+            <p className="m-0 text-[14px] text-muted">The {siteConfig.positioning} for Mac and Windows.</p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-14">
             {cols.map((c) => (

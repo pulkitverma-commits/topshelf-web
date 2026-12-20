@@ -11,7 +11,7 @@ export function WindowsPreview() {
         <Reveal className="px-2 sm:px-0">
           <Kicker>Windows preview</Kicker>
           <h2 id="windows-preview-title" className="my-3 text-balance font-display text-[clamp(32px,4vw,49px)] font-semibold leading-[1.03] tracking-[-.04em]">
-            TopShelf comes to Windows.
+            Your workspace on Windows.
           </h2>
           <p className="my-4 max-w-[30rem] text-pretty text-[17px] text-muted">
             Keep files, music, meetings, timers and breaks within reach at the top of your PC’s screen.

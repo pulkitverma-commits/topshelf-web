@@ -3,7 +3,7 @@ import { siteConfig } from "@/config/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${siteConfig.name} for Mac`,
+    name: `${siteConfig.name} — ${siteConfig.positioning}`,
     short_name: siteConfig.name,
     description: siteConfig.description,
     start_url: "/",

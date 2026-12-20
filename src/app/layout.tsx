@@ -8,15 +8,17 @@ const instrument = Instrument_Sans({ subsets: ["latin"], weight: ["400", "500", 
 const barlow = Barlow_Condensed({ subsets: ["latin"], weight: "800", style: ["normal", "italic"], variable: "--font-barlow", display: "swap" });
 const caveat = Caveat({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-caveat", display: "swap" });
 
+const productTitle = `${siteConfig.name} — ${siteConfig.positioning} for Mac and Windows`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — A calm shelf at the top of your Mac`,
+    default: productTitle,
     template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  keywords: ["TopShelf", "Mac app", "MacBook top of screen app", "break reminders for Mac", "20-20-20 eye rest Mac", "now playing Mac", "file shelf Mac", "clipboard history Mac", "Pomodoro timer Mac", "macOS productivity"],
+  keywords: [siteConfig.positioning, "TopShelf", "Windows productivity", "Mac app", "MacBook top of screen app", "break reminders for Mac", "20-20-20 eye rest Mac", "now playing Mac", "file shelf Mac", "clipboard history Mac", "Pomodoro timer Mac", "macOS productivity"],
   authors: [{ name: siteConfig.company }],
   creator: siteConfig.company,
   publisher: siteConfig.company,
@@ -28,12 +30,12 @@ export const metadata: Metadata = {
     url: "/",
     siteName: siteConfig.name,
     locale: "en_GB",
-    title: `${siteConfig.name} — Your Mac has a new favourite spot`,
+    title: productTitle,
     description: siteConfig.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — Your Mac has a new favourite spot`,
+    title: productTitle,
     description: siteConfig.description,
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },

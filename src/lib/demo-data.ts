@@ -231,7 +231,7 @@ export interface Faq {
 export const FAQS: Faq[] = [
   {
     q: "What is TopShelf?",
-    a: "TopShelf is a Mac app that turns the dark strip around your MacBook's camera into a calm, glanceable home for music, files, meetings, timers and more, and reminds you to take healthy breaks. Move your pointer to the top of the screen to open it; move away and it tucks itself back.",
+    a: `TopShelf is a ${siteConfig.positioning} for Mac and Windows. It puts files, meetings, music, timers and break reminders in a workspace at the top of your screen. Move your pointer to the top edge to open it.`,
   },
   {
     q: "Do I need a MacBook with a camera housing?",

@@ -21,9 +21,9 @@ export const siteConfig = {
   url: "https://gettopshelf.co",
   company: "MacLily Inc",
   email: "vibe@gettopshelf.co",
-  tagline: "A little space. A lot more magic.",
+  positioning: "Productivity Operating System",
   description:
-    "TopShelf turns the top of your Mac's screen into a calm home for music, files, meetings, timers and healthy break reminders. Native, private, free to try.",
+    "TopShelf is a Productivity Operating System for Mac and Windows. Keep files, meetings, timers and focus tools within reach at the top of your screen.",
 
   links: {
     download: latestBuild.file,
@@ -61,8 +61,6 @@ export const siteConfig = {
   flags: {
     /** Shows the AI workspace tab, always labelled as an experimental concept. */
     aiWorkspace: true,
-    /** Which hero headline to use: "favourite" or "uptop". */
-    heroVariant: "favourite" as "favourite" | "uptop",
   },
 
   /** The app's default "Expand / collapse" shortcut (KeyCombo.defaults in the app source). */

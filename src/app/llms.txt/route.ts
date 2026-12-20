@@ -13,12 +13,12 @@ export function GET() {
 
 > ${siteConfig.description}
 
-${siteConfig.name} is a native macOS app by ${siteConfig.company}. It runs on ${siteConfig.requirements.systemRequirementsLabel}. The current preview is free. The upcoming account plan includes a ${siteConfig.offers.trial.days}-day trial per account, then ${siteConfig.offers.monthly.price} USD per month. Checkout is coming soon. The latest build is version ${siteConfig.release.version} (${siteConfig.release.size}).
+${siteConfig.company} makes TopShelf for ${siteConfig.requirements.systemRequirementsLabel}, with a preview for Windows 10 and 11. The current preview is free. The upcoming account plan includes a ${siteConfig.offers.trial.days}-day trial per account, then ${siteConfig.offers.monthly.price} USD per month. Checkout is coming soon. The latest build is version ${siteConfig.release.version} (${siteConfig.release.size}).
 
 ## Get started
 
 - [Download TopShelf](${u}/download): the latest build, system requirements and checksum
-- [All features](${u}/features): everything TopShelf puts at the top of your Mac
+- [All features](${u}/features): productivity tools and interactive demos
 - [FAQ](${u}/faq): pricing, privacy, install and features
 - [Changelog](${u}/changelog): release notes
 
