@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/download", 0.9, "weekly"),
     page("/features", 0.8),
     page("/apps", 0.8, "weekly"),
+    page("/apps/mappy", 0.7),
     ...appIdeas.map(({ id }) => page(`/apps/${id}`, 0.6)),
     ...featurePages().map((p) => page(`/features/${p.slug}`, 0.7)),
     page("/changelog", 0.6, "weekly"),

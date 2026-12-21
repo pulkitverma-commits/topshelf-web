@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { ArrowDown, ArrowUpRight, CircleUserRound, Download, ShoppingBag } from "lucide-react";
+import { ArrowDown, ArrowUpRight, CircleUserRound, Download, Map, ShoppingBag } from "lucide-react";
 import { Subpage } from "@/components/site/subpage";
 import { AppCatalog, AppShowcase } from "./catalog";
 
 export const metadata: Metadata = {
   title: "TopShelf Apps",
-  description: "Explore the planned TopShelf app catalog. Browse productivity, intelligence, finance, commerce, and developer app ideas, including Zoho Books, Stripe, and Claude.",
+  description: "Try Mappy and explore the planned TopShelf app catalog. Browse productivity, intelligence, finance, commerce, and developer app ideas, including Zoho Books, Stripe, and Claude.",
   alternates: { canonical: "/apps" },
 };
 
@@ -30,6 +30,16 @@ export default function TopShelfAppsPage() {
         </div>
         <AppShowcase />
       </header>
+      <section aria-labelledby="mappy-app" className="mt-10">
+        <a href="/apps/mappy" className="flex flex-wrap items-center gap-4 rounded-[24px] border border-[#d7dfd2] bg-[#f1f5e9] p-5 hover:border-[#8fa992] sm:p-6">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#26453a] text-[#f0d5a4]"><Map size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+          <div className="min-w-0 flex-1">
+            <h2 id="mappy-app" className="m-0 font-display text-[22px] font-semibold tracking-[-.035em]">Mappy</h2>
+            <p className="m-0 mt-1 text-[14px] text-[#4c5a51]">Create map posters and wallpapers in your browser or on your Mac.</p>
+          </div>
+          <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[#26453a]">View Mappy <ArrowUpRight size={16} aria-hidden="true" /></span>
+        </a>
+      </section>
       <AppCatalog />
       <section aria-labelledby="install-heading" className="my-16 rounded-[30px] border border-line bg-white p-6 sm:my-24 sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
