@@ -5,18 +5,22 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, CircleCheck } from "lucide-react";
 import { Subpage } from "@/components/site/subpage";
 import { appCategories, appIdeas, appPrice, appPriceLabel } from "@/config/app-catalog";
 import { appDetails } from "@/config/app-details";
+import { macApps } from "@/config/mac-apps";
 import { AppLogo } from "../app-logo";
+import { MacAppDetail, macAppMetadata } from "../mac-app-detail";
 
 type Props = { params: Promise<{ app: string }> };
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return appIdeas.map(({ id }) => ({ app: id }));
+  return [...macApps, ...appIdeas].map(({ id }) => ({ app: id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { app: id } = await params;
+  const macApp = macApps.find((entry) => entry.id === id);
+  if (macApp) return macAppMetadata(macApp);
   const app = appIdeas.find((idea) => idea.id === id);
   if (!app) notFound();
 
@@ -32,6 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AppPage({ params }: Props) {
   const { app: id } = await params;
+  const macApp = macApps.find((entry) => entry.id === id);
+  if (macApp) return <MacAppDetail app={macApp} />;
   const app = appIdeas.find((idea) => idea.id === id);
   if (!app) notFound();
 
